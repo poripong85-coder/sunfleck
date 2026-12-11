@@ -51,15 +51,15 @@
   function moonjar(n, puffs = true) {
     return `
       ${puffs ? puff(n, 100, 22, 10, 0) + puff(n, 90, 4, 6, .6) : ''}
-      <ellipse cx="100" cy="186" rx="56" ry="7" fill="rgba(30,45,95,.35)" filter="url(#sh${n})"/>
+      <ellipse cx="100" cy="186" rx="56" ry="7" fill="rgba(40,40,110,.35)" filter="url(#sh${n})"/>
       <g filter="url(#rg${n})">
         <path d="${MOONJAR}" fill="url(#jw${n})"/>
         <clipPath id="mc${n}"><path d="${MOONJAR}"/></clipPath>
         <g clip-path="url(#mc${n})">
-          <ellipse cx="184" cy="118" rx="48" ry="92" fill="rgba(90,115,180,.18)" filter="url(#sf${n})"/>
+          <ellipse cx="184" cy="118" rx="48" ry="92" fill="rgba(110,105,190,.18)" filter="url(#sf${n})"/>
           <ellipse cx="100" cy="102" rx="46" ry="40" fill="#fff1b8" opacity=".55" filter="url(#sf${n})"/>
         </g>
-        <path d="M27 108 C 62 114, 138 114, 173 108" fill="none" stroke="rgba(120,140,190,.25)" stroke-width="1.2"/>
+        <path d="M27 108 C 62 114, 138 114, 173 108" fill="none" stroke="rgba(150,140,200,.25)" stroke-width="1.2"/>
         <ellipse cx="100" cy="35" rx="16" ry="3.4" fill="#e3e9f6"/>
         <ellipse cx="100" cy="35.5" rx="12" ry="2" fill="#ffe27a"/>
       </g>
@@ -68,7 +68,7 @@
 
   function lampSVG(shape) {
     const n = ++svgSeq;
-    const W = '#fffaf2', S = 'rgba(90,115,180,.18)', L = '#fff8ee';
+    const W = '#fffaf2', S = 'rgba(110,105,190,.18)', L = '#fff8ee';
     let body = '';
     switch (shape) {
       case 'moonjar':
@@ -85,7 +85,7 @@
         break;
       case 'table':
         body = `${puff(n, 100, 46, 24, 0)}${puff(n, 120, 22, 12, .9)}
-          <ellipse cx="100" cy="186" rx="44" ry="7" fill="rgba(30,45,95,.35)" filter="url(#sh${n})"/>
+          <ellipse cx="100" cy="186" rx="44" ry="7" fill="rgba(40,40,110,.35)" filter="url(#sh${n})"/>
           <g filter="url(#rg${n})">
             <path d="M70 56 L 130 56 L 146 100 L 54 100 Z" fill="${W}"/>
             <path d="M112 56 L 130 56 L 146 100 L 124 100 Z" fill="${S}"/>
@@ -113,35 +113,9 @@
     return `<svg class="lamp" viewBox="0 0 200 200" role="img" aria-hidden="true">${defs(n)}${body}</svg>`;
   }
 
-  // 하얀 새 (날개를 편 모습)
-  const BIRD = 'M0 14 C 8 10, 14 11, 18 15 C 19 8, 24 2, 33 0 C 28 6, 25 12, 24 17 C 28 18, 33 22, 35 28 C 29 25, 23 23, 19 22 C 13 24, 6 21, 0 14 Z';
-  const bird = (x, y, s, rot, d = 0) =>
-    `<g class="bird" style="animation-delay:${d}s"><path d="${BIRD}" fill="#fff" opacity=".95"
-      transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"/></g>`;
-
-  // 첫 화면: 숲속 달항아리에서 피어오르는 노란 빛과 날아가는 새
-  function heroScene() {
-    const n = ++svgSeq;
-    return `<svg class="scene" viewBox="0 0 400 600" role="img" aria-label="하얀 숲속, 흰 달항아리에서 노란 빛이 몽글몽글 피어오르고 하얀 새들이 날아가는 그림">
-      ${defs(n)}
-      <ellipse cx="200" cy="300" rx="190" ry="260" fill="#ffe7a0" opacity=".18" filter="url(#sf${n})"/>
-      ${puff(n, 214, 92, 74, 0)}
-      ${puff(n, 184, 220, 54, .8)}
-      ${puff(n, 210, 318, 38, 1.6)}
-      ${puff(n, 192, 388, 24, 2.3)}
-      ${puff(n, 202, 430, 13, 3)}
-      ${bird(60, 120, 1.3, -18, 0)}
-      ${bird(300, 40, 1.1, -10, 1.2)}
-      ${bird(318, 250, 1.4, -24, .6)}
-      ${bird(40, 330, 1, -8, 1.8)}
-      ${bird(110, 210, .8, -30, 2.4)}
-      <g transform="translate(70 400) scale(1.3)">${moonjar(n, false)}</g>
-    </svg>`;
-  }
-
-  // 제목 옆 작은 새
+  // 제목 옆 작은 반짝임
   const doodleStar = () =>
-    `<svg class="doodle-star" viewBox="-2 -2 40 34" aria-hidden="true"><path d="${BIRD}" fill="#fff"/></svg>`;
+    `<svg class="doodle-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 C 21 14, 26 19, 38 20 C 26 21, 21 26, 20 38 C 19 26, 14 21, 2 20 C 14 19, 19 14, 20 2 Z" fill="#fff"/></svg>`;
 
   function visual(p) {
     return p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : lampSVG(p.shape || p.category);
@@ -208,14 +182,13 @@
       <div class="hero">
         <div>
           <p class="eyebrow">조명만 파는 가게</p>
-          <h1>흙으로 빚은<br><em>빛</em></h1>
+          <h1>흙으로 빚은<br class="br-m"> <em>빛</em></h1>
           <p>조명만 다루는 가게입니다. ${ateliers.map((b) => esc(b.name)).join(', ')}의 도자기 조명은 작업실에서 직접 빚고 구워 만듭니다.</p>
           <div class="btn-row">
             <a class="btn" href="#/shop">조명 둘러보기</a>
             <a class="btn ghost" href="#/about">만드는 이야기</a>
           </div>
         </div>
-        <div class="hero-art">${heroScene()}</div>
       </div>
 
       <section>
