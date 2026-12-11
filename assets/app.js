@@ -114,9 +114,10 @@
   }
 
   /* ---------- cart ---------- */
+  let memCart = null; // 저장소를 못 쓰는 환경에서는 메모리에 보관
   const cart = {
-    read() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch { return {}; } },
-    write(c) { localStorage.setItem(CART_KEY, JSON.stringify(c)); updateBadge(); },
+    read() { if (memCart) return memCart; try { return JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch { return {}; } },
+    write(c) { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch { memCart = c; } updateBadge(); },
     add(id, qty) { const c = this.read(); c[id] = Math.min(99, (c[id] || 0) + qty); this.write(c); },
     set(id, qty) { const c = this.read(); if (qty <= 0) delete c[id]; else c[id] = Math.min(99, qty); this.write(c); },
     lines() {
