@@ -48,9 +48,9 @@
 
   const MOONJAR = 'M85 35 C 87 39, 89 43, 87 48 C 53 55, 27 80, 26 110 C 25 140, 48 163, 74 171 C 76 175, 78 179, 79 184 L121 184 C 122 179, 124 175, 126 171 C 152 163, 175 140, 174 110 C 173 80, 147 55, 113 48 C 111 43, 113 39, 115 35 Z';
 
-  function moonjar(n, puffs = true) {
+  function moonjar(n) {
     return `
-      ${puffs ? puff(n, 100, 22, 10, 0) + puff(n, 90, 4, 6, .6) : ''}
+      
       <ellipse cx="100" cy="186" rx="56" ry="7" fill="rgba(40,40,110,.35)" filter="url(#sh${n})"/>
       <g filter="url(#rg${n})">
         <path d="${MOONJAR}" fill="url(#jw${n})"/>
