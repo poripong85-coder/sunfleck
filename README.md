@@ -28,3 +28,10 @@
 - **상품 사진**: 실제 사진을 `images/` 폴더에 넣고 상품의 `image` 필드에 경로를 적어 주세요 (예: `image: 'images/sian-pendant-mul.jpg'`).
   - **세로 4:5 비율**(예: 1600×2000px)로, 조명을 가운데 두고 베이지·크림 톤 배경에서 찍으면 사이트와 잘 어울립니다.
 - **판매 전 확인**: 조명기구는 KC 전기용품 안전인증 대상일 수 있고, 온라인 판매에는 사업자등록·통신판매업 신고와 사업자 정보 표기가 필요합니다.
+
+## 홈페이지로 공개하기 (GitHub Pages, 무료)
+1. GitHub 저장소 → **Settings → Pages**
+2. Source: **Deploy from a branch**, Branch: `claude/determined-planck-msl87z`, 폴더 `/ (root)` → **Save**
+3. 1~2분 뒤 `https://poripong85-coder.github.io/sunfleck/` 에서 열립니다.
+
+나중에 직접 산 도메인(예: sunfleck.kr)을 연결하려면 같은 화면의 **Custom domain**에 입력하면 됩니다.
