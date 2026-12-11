@@ -129,7 +129,6 @@
   function updateBadge() {
     const n = cart.lines().reduce((s, l) => s + l.qty, 0);
     document.querySelectorAll('[data-cart-count]').forEach((el) => { el.textContent = n; });
-    menuBtn.classList.toggle('has-items', n > 0);
   }
 
   let toastTimer;

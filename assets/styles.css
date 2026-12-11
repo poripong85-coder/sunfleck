@@ -53,11 +53,8 @@ img { max-width: 100%; display: block; }
   display: block; height: 1.6px; border-radius: 2px; background: var(--ink);
   transition: transform .3s ease, opacity .3s ease;
 }
-.menu-btn.has-items::after {
-  content: ''; position: absolute; top: 9px; right: 6px;
-  width: 6px; height: 6px; border-radius: 50%; background: var(--pink);
-}
 .menu-open .menu-btn { opacity: 0; pointer-events: none; }
+.menu-btn, .close-btn, .switch { outline: none; -webkit-tap-highlight-color: transparent; }
 
 .backdrop {
   position: fixed; inset: 0; z-index: 40;
@@ -119,24 +116,23 @@ img { max-width: 100%; display: block; }
   display: grid; place-items: center;
   overflow: hidden;
 }
+.scene { --w: min(42vmin, 300px); }
 .stage {
   position: relative;
-  width: min(42vmin, 300px);
+  width: var(--w);
   aspect-ratio: 2 / 3;
 }
 .hero-lamp { position: relative; width: 100%; height: 100%; overflow: visible; cursor: pointer; }
 
 /* 켜졌을 때 벽에 번지는 노란 빛 */
 .halo {
-  position: absolute; left: 50%; top: 30%;
-  width: 340%; aspect-ratio: 1;
-  transform: translate(-50%, -50%) scale(.7);
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side, rgba(255, 228, 140, .78), rgba(255, 216, 112, .4) 30%, rgba(255, 212, 104, .14) 56%, rgba(255, 212, 104, 0) 80%);
+  position: fixed; inset: 0;
+  background: radial-gradient(circle calc(var(--w) * 2.2) at 50% calc(50% - var(--w) * .3),
+    rgba(255, 228, 140, .78), rgba(255, 216, 112, .4) 30%, rgba(255, 212, 104, .14) 58%, rgba(255, 212, 104, 0) 100%);
   opacity: 0; pointer-events: none;
-  transition: opacity 1.4s ease, transform 1.6s cubic-bezier(.2, .8, .2, 1);
+  transition: opacity 1.4s ease;
 }
-.lit .halo { opacity: 1; transform: translate(-50%, -50%) scale(1); animation: breathe 6s ease-in-out 1.6s infinite; }
+.lit .halo { opacity: 1; animation: breathe 6s ease-in-out 1.6s infinite; }
 @keyframes breathe { 50% { opacity: .82; } }
 
 .switch {
@@ -277,7 +273,7 @@ select { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; 
 @media (max-width: 560px) {
   .menu-btn { top: 14px; left: 14px; }
   .page { padding: 80px 18px 48px; }
-  .stage { width: 52vmin; }
+  .scene { --w: 52vmin; }
   .product-grid { grid-template-columns: 1fr 1fr; gap: 24px 14px; }
   .brand-grid { grid-template-columns: 1fr; }
   .brand-card { grid-template-columns: 96px 1fr; }
