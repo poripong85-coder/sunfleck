@@ -23,13 +23,13 @@
         <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="${n}"/>
         <feDisplacementMap in="SourceGraphic" scale="1.8"/>
         <feGaussianBlur stdDeviation=".5"/></filter></defs>`;
-    const shade = 'rgba(130,85,40,.14)';
+    const shade = 'rgba(40,95,95,.14)';
     let body = '';
     switch (shape) {
       case 'pendant':
         body = `<ellipse class="glow" cx="100" cy="132" rx="96" ry="70" fill="url(#${g})"/>
-          <line x1="100" y1="0" x2="100" y2="72" stroke="#6b5440" stroke-width="1.5"/>
-          <rect x="94" y="66" width="12" height="12" rx="2" fill="#6b5440"/>
+          <line x1="100" y1="0" x2="100" y2="72" stroke="#4d6665" stroke-width="1.5"/>
+          <rect x="94" y="66" width="12" height="12" rx="2" fill="#4d6665"/>
           <path d="M100 76 C 70 76 52 100 46 128 L 154 128 C 148 100 130 76 100 76 Z" fill="${glaze}"/>
           <path d="M100 76 C 118 76 140 96 154 128 L 128 128 C 124 104 114 84 100 76 Z" fill="${shade}"/>
           <ellipse cx="100" cy="128" rx="54" ry="7" fill="#fff3d0"/>`;
@@ -41,7 +41,7 @@
           <ellipse cx="100" cy="100" rx="46" ry="5" fill="#fff3d0"/>
           <path d="M100 104 C 72 104 64 130 68 150 C 72 172 86 182 100 182 C 114 182 128 172 132 150 C 136 130 128 104 100 104 Z" fill="${glaze}"/>
           <path d="M100 104 C 122 106 136 128 132 150 C 128 172 114 182 100 182 C 116 172 122 150 118 128 C 116 116 110 108 100 104 Z" fill="${shade}"/>
-          <ellipse cx="100" cy="184" rx="40" ry="4" fill="rgba(130,85,40,.12)"/>`;
+          <ellipse cx="100" cy="184" rx="40" ry="4" fill="rgba(40,95,95,.12)"/>`;
         break;
       case 'wall':
         body = `<ellipse class="glow" cx="100" cy="64" rx="46" ry="60" fill="url(#${g})"/>
@@ -144,7 +144,7 @@
             <a class="btn ghost" href="#/about">만드는 이야기</a>
           </div>
         </div>
-        <div class="hero-art dome">${lampSVG('pendant', '#f1e4d0')}${bokeh(9)}</div>
+        <div class="hero-art dome">${lampSVG('pendant', '#f7f4ee')}${bokeh(9)}</div>
       </div>
 
       <section>
