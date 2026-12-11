@@ -15,17 +15,21 @@
   /* ---------- 조명 그림 (사진이 없을 때) ---------- */
   let svgSeq = 0;
   function lampSVG(shape, glaze = '#d9cbb8') {
-    const g = 'glow' + (++svgSeq);
+    const n = ++svgSeq, g = 'glow' + n, r = 'rough' + n;
     const defs = `<defs><radialGradient id="${g}" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#ffe7a8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd98a" stop-opacity=".35"/>
-      <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>`;
-    const shade = 'rgba(0,0,0,.12)';
+      <stop offset="0" stop-color="#fff1c4" stop-opacity="1"/><stop offset=".35" stop-color="#ffd890" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#ffc98a" stop-opacity="0"/></radialGradient>
+      <filter id="${r}" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="${n}"/>
+        <feDisplacementMap in="SourceGraphic" scale="1.8"/>
+        <feGaussianBlur stdDeviation=".5"/></filter></defs>`;
+    const shade = 'rgba(70,80,140,.14)';
     let body = '';
     switch (shape) {
       case 'pendant':
-        body = `<ellipse class="glow" cx="100" cy="128" rx="78" ry="58" fill="url(#${g})"/>
-          <line x1="100" y1="0" x2="100" y2="72" stroke="#3a332d" stroke-width="1.5"/>
-          <rect x="94" y="66" width="12" height="12" rx="2" fill="#3a332d"/>
+        body = `<ellipse class="glow" cx="100" cy="132" rx="96" ry="70" fill="url(#${g})"/>
+          <line x1="100" y1="0" x2="100" y2="72" stroke="#5a5f80" stroke-width="1.5"/>
+          <rect x="94" y="66" width="12" height="12" rx="2" fill="#5a5f80"/>
           <path d="M100 76 C 70 76 52 100 46 128 L 154 128 C 148 100 130 76 100 76 Z" fill="${glaze}"/>
           <path d="M100 76 C 118 76 140 96 154 128 L 128 128 C 124 104 114 84 100 76 Z" fill="${shade}"/>
           <ellipse cx="100" cy="128" rx="54" ry="7" fill="#fff3d0"/>`;
@@ -37,7 +41,7 @@
           <ellipse cx="100" cy="100" rx="46" ry="5" fill="#fff3d0"/>
           <path d="M100 104 C 72 104 64 130 68 150 C 72 172 86 182 100 182 C 114 182 128 172 132 150 C 136 130 128 104 100 104 Z" fill="${glaze}"/>
           <path d="M100 104 C 122 106 136 128 132 150 C 128 172 114 182 100 182 C 116 172 122 150 118 128 C 116 116 110 108 100 104 Z" fill="${shade}"/>
-          <ellipse cx="100" cy="184" rx="40" ry="4" fill="rgba(0,0,0,.08)"/>`;
+          <ellipse cx="100" cy="184" rx="40" ry="4" fill="rgba(70,80,140,.12)"/>`;
         break;
       case 'wall':
         body = `<ellipse class="glow" cx="100" cy="64" rx="46" ry="60" fill="url(#${g})"/>
@@ -52,11 +56,20 @@
           <path d="M76 22 C 60 30 54 52 52 66 L 148 66 C 146 52 140 30 124 22 Z" fill="${glaze}"/>
           <path d="M108 22 L 124 22 C 140 30 146 52 148 66 L 128 66 C 126 48 120 32 108 22 Z" fill="${shade}"/>
           <ellipse cx="100" cy="66" rx="48" ry="5" fill="#fff3d0"/>
-          <rect x="97" y="70" width="6" height="110" fill="#8a6a4e"/>
-          <path d="M100 176 L 70 194 M100 176 L 130 194 M100 176 L 100 196" stroke="#8a6a4e" stroke-width="6" stroke-linecap="round"/>`;
+          <rect x="97" y="70" width="6" height="110" fill="#a08870"/>
+          <path d="M100 176 L 70 194 M100 176 L 130 194 M100 176 L 100 196" stroke="#a08870" stroke-width="6" stroke-linecap="round"/>`;
         break;
     }
-    return `<svg class="lamp" viewBox="0 0 200 200" role="img" aria-hidden="true">${defs}${body}</svg>`;
+    return `<svg class="lamp" viewBox="0 0 200 200" role="img" aria-hidden="true">${defs}<g filter="url(#${r})">${body}</g></svg>`;
+  }
+
+  function bokeh(count) {
+    let out = '';
+    for (let i = 0; i < count; i++) {
+      const size = 4 + ((i * 7) % 9), x = (i * 37 + 11) % 90 + 4, y = (i * 53 + 17) % 80 + 8;
+      out += `<span class="bokeh" style="width:${size}px;height:${size}px;left:${x}%;top:${y}%;animation-delay:${-i * 1.3}s"></span>`;
+    }
+    return out;
   }
 
   function visual(p) {
@@ -90,7 +103,7 @@
   function productCard(p) {
     const b = brandOf(p.brand);
     return `<a class="product-card" href="#/product/${esc(p.id)}">
-      <div class="thumb">${visual(p)}</div>
+      <div class="thumb dome">${visual(p)}</div>
       <div class="meta">
         <div class="brand">${esc(b ? b.nameEn : '')}</div>
         <div class="name">${esc(p.name)}</div>
@@ -100,7 +113,7 @@
 
   function brandCard(b) {
     return `<a class="brand-card" href="#/brand/${esc(b.id)}">
-      ${lampSVG('pendant', b.glaze)}
+      <div class="dome">${lampSVG('pendant', b.glaze)}</div>
       <div>
         <span class="tag">${b.type === 'atelier' ? '직접 제작' : '입점 브랜드'}</span>
         <h3>${esc(b.name)} <small class="muted">${esc(b.nameEn)}</small></h3>
@@ -131,7 +144,7 @@
             <a class="btn ghost" href="#/about">만드는 이야기</a>
           </div>
         </div>
-        <div class="hero-art">${lampSVG('pendant', '#d8cdbd')}</div>
+        <div class="hero-art dome">${lampSVG('pendant', '#e4e2f2')}${bokeh(9)}</div>
       </div>
 
       <section>
@@ -213,7 +226,7 @@
     const list = PRODUCTS.filter((p) => p.brand === b.id);
     return `
       <div class="brand-hero">
-        <div class="art">${lampSVG('pendant', b.glaze)}</div>
+        <div class="art dome">${lampSVG('pendant', b.glaze)}</div>
         <div>
           <span class="tag">${b.type === 'atelier' ? '직접 제작 · 도자기 조명' : '입점 브랜드'}</span>
           <h1>${esc(b.name)} <small class="muted">${esc(b.nameEn)}</small></h1>
@@ -259,7 +272,7 @@
     return `
       <div class="breadcrumb"><a href="#/shop">전체 조명</a> / ${b ? `<a href="#/brand/${esc(b.id)}">${esc(b.name)}</a> / ` : ''}${esc(p.name)}</div>
       <div class="detail">
-        <div class="gallery">${visual(p)}</div>
+        <div class="gallery dome">${visual(p)}</div>
         <div>
           ${p.handmade ? '<span class="tag">직접 만든 도자기 조명</span>' : ''}
           <h1>${esc(p.name)}</h1>
@@ -308,7 +321,7 @@
       <div class="cart">
         <div>${lines.map(({ p, qty }) => `
           <div class="cart-item">
-            <div class="thumb">${visual(p)}</div>
+            <div class="thumb dome">${visual(p)}</div>
             <div>
               <a href="#/product/${esc(p.id)}">${esc(p.name)}</a>
               <div class="muted" style="font-size:13px">${esc(brandOf(p.brand)?.name)}${p.madeToOrder ? ` · 주문 제작 ${esc(p.madeToOrder)}` : ''}</div>
