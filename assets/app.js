@@ -23,15 +23,16 @@
         <stop offset="1" stop-color="#ffd970" stop-opacity=".7"/></radialGradient>
       <radialGradient id="jw${n}" cx="42%" cy="48%" r="65%">
         <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fffaf2"/>
-        <stop offset="1" stop-color="#f6e9dc"/></radialGradient>
+        <stop offset="1" stop-color="#e4ebf8"/></radialGradient>
       <filter id="fz${n}" x="-30%" y="-30%" width="160%" height="160%">
-        <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="${n}" result="t"/>
-        <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b"/>
-        <feDisplacementMap in="b" in2="t" scale="9"/></filter>
+        <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="${n}" result="t"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>
+        <feDisplacementMap in="b" in2="t" scale="7"/></filter>
       <filter id="rg${n}" x="-10%" y="-10%" width="120%" height="120%">
         <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${n + 3}"/>
-        <feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+        <feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
       <filter id="sf${n}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="sh${n}" filterUnits="userSpaceOnUse" x="0" y="150" width="200" height="60"><feGaussianBlur stdDeviation="5"/></filter>
     </defs>`;
   }
 
@@ -45,35 +46,21 @@
       <g fill="url(#py${n})" opacity=".82" filter="url(#fz${n})">${bumps}</g></g>`;
   };
 
-  // 손으로 그린 별 (다섯 꼭지 / 네 꼭지 반짝이)
-  function star(n, cx, cy, r, color, rot = 0, four = false, d = 0) {
-    const pts = [];
-    const k = four ? 4 : 5, inner = four ? .28 : .45;
-    for (let i = 0; i < k * 2; i++) {
-      const a = (Math.PI / k) * i - Math.PI / 2;
-      const rr = i % 2 ? r * inner : r;
-      pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`);
-    }
-    return `<path class="twinkle" style="animation-delay:${d}s" d="M${pts.join(' L')} Z" fill="none" stroke="${color}"
-      stroke-width="${Math.max(1.4, r / 7).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"
-      transform="rotate(${rot} ${cx} ${cy})" filter="url(#rg${n})"/>`;
-  }
-
   const MOONJAR = 'M85 35 C 87 39, 89 43, 87 48 C 53 55, 27 80, 26 110 C 25 140, 48 163, 74 171 C 76 175, 78 179, 79 184 L121 184 C 122 179, 124 175, 126 171 C 152 163, 175 140, 174 110 C 173 80, 147 55, 113 48 C 111 43, 113 39, 115 35 Z';
 
   function moonjar(n, puffs = true) {
     return `
       ${puffs ? puff(n, 100, 22, 10, 0) + puff(n, 90, 4, 6, .6) : ''}
-      <ellipse cx="100" cy="188" rx="54" ry="5" fill="rgba(110,25,10,.25)" filter="url(#sf${n})"/>
+      <ellipse cx="100" cy="186" rx="56" ry="7" fill="rgba(30,45,95,.35)" filter="url(#sh${n})"/>
       <g filter="url(#rg${n})">
         <path d="${MOONJAR}" fill="url(#jw${n})"/>
         <clipPath id="mc${n}"><path d="${MOONJAR}"/></clipPath>
         <g clip-path="url(#mc${n})">
-          <ellipse cx="184" cy="118" rx="48" ry="92" fill="rgba(200,90,60,.16)" filter="url(#sf${n})"/>
+          <ellipse cx="184" cy="118" rx="48" ry="92" fill="rgba(90,115,180,.18)" filter="url(#sf${n})"/>
           <ellipse cx="100" cy="102" rx="46" ry="40" fill="#fff1b8" opacity=".55" filter="url(#sf${n})"/>
         </g>
-        <path d="M27 108 C 62 114, 138 114, 173 108" fill="none" stroke="rgba(200,120,90,.22)" stroke-width="1.2"/>
-        <ellipse cx="100" cy="35" rx="16" ry="3.4" fill="#f3e3d2"/>
+        <path d="M27 108 C 62 114, 138 114, 173 108" fill="none" stroke="rgba(120,140,190,.25)" stroke-width="1.2"/>
+        <ellipse cx="100" cy="35" rx="16" ry="3.4" fill="#e3e9f6"/>
         <ellipse cx="100" cy="35.5" rx="12" ry="2" fill="#ffe27a"/>
       </g>
       <ellipse cx="58" cy="86" rx="5" ry="20" fill="#fff" opacity=".9" transform="rotate(22 58 86)" filter="url(#rg${n})"/>`;
@@ -81,7 +68,7 @@
 
   function lampSVG(shape) {
     const n = ++svgSeq;
-    const W = '#fffaf2', S = 'rgba(200,90,60,.16)', L = '#fff8ee';
+    const W = '#fffaf2', S = 'rgba(90,115,180,.18)', L = '#fff8ee';
     let body = '';
     switch (shape) {
       case 'moonjar':
@@ -98,7 +85,7 @@
         break;
       case 'table':
         body = `${puff(n, 100, 46, 24, 0)}${puff(n, 120, 22, 12, .9)}
-          <ellipse cx="100" cy="186" rx="42" ry="5" fill="rgba(110,25,10,.25)" filter="url(#sf${n})"/>
+          <ellipse cx="100" cy="186" rx="44" ry="7" fill="rgba(30,45,95,.35)" filter="url(#sh${n})"/>
           <g filter="url(#rg${n})">
             <path d="M70 56 L 130 56 L 146 100 L 54 100 Z" fill="${W}"/>
             <path d="M112 56 L 130 56 L 146 100 L 124 100 Z" fill="${S}"/>
@@ -126,42 +113,35 @@
     return `<svg class="lamp" viewBox="0 0 200 200" role="img" aria-hidden="true">${defs(n)}${body}</svg>`;
   }
 
-  // 첫 화면: 달항아리에서 피어오르는 빛 구름과 별
+  // 하얀 새 (날개를 편 모습)
+  const BIRD = 'M0 14 C 8 10, 14 11, 18 15 C 19 8, 24 2, 33 0 C 28 6, 25 12, 24 17 C 28 18, 33 22, 35 28 C 29 25, 23 23, 19 22 C 13 24, 6 21, 0 14 Z';
+  const bird = (x, y, s, rot, d = 0) =>
+    `<g class="bird" style="animation-delay:${d}s"><path d="${BIRD}" fill="#fff" opacity=".95"
+      transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"/></g>`;
+
+  // 첫 화면: 숲속 달항아리에서 피어오르는 노란 빛과 날아가는 새
   function heroScene() {
     const n = ++svgSeq;
-    const cream = '#fff8ee', yellow = '#ffe27a', pink = '#ffd3c4';
-    return `<svg class="scene" viewBox="0 0 400 640" role="img" aria-label="흰 달항아리에서 노란 빛이 몽글몽글 피어오르는 그림">
+    return `<svg class="scene" viewBox="0 0 400 600" role="img" aria-label="하얀 숲속, 흰 달항아리에서 노란 빛이 몽글몽글 피어오르고 하얀 새들이 날아가는 그림">
       ${defs(n)}
-      ${puff(n, 214, 90, 82, 0)}
-      ${puff(n, 182, 228, 60, .8)}
-      ${puff(n, 212, 334, 42, 1.6)}
-      ${puff(n, 192, 408, 26, 2.3)}
-      ${puff(n, 204, 454, 14, 3)}
-      ${star(n, 180, 68, 22, cream, -8, false, 0)}
-      ${star(n, 250, 116, 17, cream, 12, false, .7)}
-      ${star(n, 222, 46, 11, '#fff', 0, true, 1.4)}
-      ${star(n, 160, 220, 16, cream, 6, false, .4)}
-      ${star(n, 208, 252, 12, cream, -14, false, 1.1)}
-      ${star(n, 214, 326, 13, cream, 10, false, 1.8)}
-      ${star(n, 192, 408, 8, cream, 0, false, .9)}
-      ${star(n, 66, 124, 20, yellow, 15, false, .2)}
-      ${star(n, 334, 200, 16, yellow, -10, true, 1.2)}
-      ${star(n, 90, 306, 15, yellow, 8, false, 2)}
-      ${star(n, 330, 338, 18, yellow, -6, false, .6)}
-      ${star(n, 340, 54, 12, pink, 0, true, 1.7)}
-      ${star(n, 46, 226, 10, pink, 0, true, 2.4)}
-      ${star(n, 300, 274, 7, cream, 0, true, .3)}
-      ${star(n, 112, 388, 9, pink, 0, true, 1.5)}
-      <g transform="translate(70 404) scale(1.3)">${moonjar(n, false)}</g>
-      <path d="M24 652 C 120 646, 280 648, 376 652" transform="translate(0 -12)" stroke="${cream}" stroke-width="2" fill="none" opacity=".55" filter="url(#rg${n})"/>
+      <ellipse cx="200" cy="300" rx="190" ry="260" fill="#ffe7a0" opacity=".18" filter="url(#sf${n})"/>
+      ${puff(n, 214, 92, 74, 0)}
+      ${puff(n, 184, 220, 54, .8)}
+      ${puff(n, 210, 318, 38, 1.6)}
+      ${puff(n, 192, 388, 24, 2.3)}
+      ${puff(n, 202, 430, 13, 3)}
+      ${bird(60, 120, 1.3, -18, 0)}
+      ${bird(300, 40, 1.1, -10, 1.2)}
+      ${bird(318, 250, 1.4, -24, .6)}
+      ${bird(40, 330, 1, -8, 1.8)}
+      ${bird(110, 210, .8, -30, 2.4)}
+      <g transform="translate(70 400) scale(1.3)">${moonjar(n, false)}</g>
     </svg>`;
   }
 
-  // 제목 옆 작은 별
-  const doodleStar = () => {
-    const n = ++svgSeq;
-    return `<svg class="doodle-star" viewBox="0 0 40 40" aria-hidden="true">${defs(n)}${star(n, 20, 21, 14, '#ffe27a', 10)}</svg>`;
-  };
+  // 제목 옆 작은 새
+  const doodleStar = () =>
+    `<svg class="doodle-star" viewBox="-2 -2 40 34" aria-hidden="true"><path d="${BIRD}" fill="#fff"/></svg>`;
 
   function visual(p) {
     return p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : lampSVG(p.shape || p.category);
