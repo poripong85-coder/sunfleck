@@ -17,15 +17,6 @@
 
   // 컵 모양 도자기 램프: 넓게 벌어진 입구 → 허리 → 살짝 넓은 바닥
   const CUP = 'M29,91 C34,130 52,160 60,188 C66,212 52,240 47,266 C47,273 153,273 153,266 C148,240 134,212 140,188 C148,160 166,130 171,91 C150,83 50,83 29,91 Z';
-  // 분홍빛 마블 무늬
-  const STREAKS = `
-    <path d="M24,118 C60,132 74,104 104,128 S150,150 180,118" stroke="#eab1ae" stroke-width="7" opacity=".45"/>
-    <path d="M30,104 C58,116 80,98 110,112 S154,124 176,104" stroke="#d98a8f" stroke-width="1.6" opacity=".55"/>
-    <path d="M40,160 C70,150 84,184 112,170 S140,150 160,168" stroke="#eab1ae" stroke-width="5" opacity=".4"/>
-    <path d="M52,182 C76,176 90,200 118,192 S140,176 150,190" stroke="#cf7d84" stroke-width="1.2" opacity=".5"/>
-    <path d="M44,238 C70,226 96,252 124,236 S146,230 158,244" stroke="#eab1ae" stroke-width="6" opacity=".4"/>
-    <path d="M46,252 C80,246 100,262 156,254" stroke="#d98a8f" stroke-width="1.3" opacity=".5"/>`;
-
   // 오려 낸 종이처럼 가장자리를 살짝 흔들고, 아주 옅은 그림자를 준다
   function defs(n) {
     return `<defs>
@@ -61,11 +52,9 @@
       <ellipse cx="${cx}" cy="${y}" rx="${w * 1.02}" ry="${w * .92}" fill="url(#core${n})" clip-path="url(#up${n})"/>
     </g>`;
 
-  // 한 덩어리 몸체 + 무늬 + 안쪽이 따뜻해지는 층
+  // 한 덩어리 몸체 + 안쪽이 따뜻해지는 층
   const body = (n, d) => `
-    <clipPath id="b${n}"><path d="${d}"/></clipPath>
     <g filter="url(#cut${n})"><path d="${d}" fill="#f8f3eb"/></g>
-    <g clip-path="url(#b${n})" fill="none" stroke-linecap="round">${STREAKS}</g>
     <path class="warm" d="${d}" fill="url(#warm${n})"/>`;
 
   function cupLamp(n, withCord) {
