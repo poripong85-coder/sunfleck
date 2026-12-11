@@ -21,7 +21,7 @@ const BRANDS = [
   {
     id: 'sian',
     name: '시안',
-    nameEn: 'SIAN',
+    nameEn: 'CYAN',
     type: 'atelier',
     tagline: '손으로 빚은 도자기 조명',
     description:
@@ -56,7 +56,7 @@ const CATEGORIES = [
  *  category  CATEGORIES 의 id — 그림 모양도 이걸로 정해집니다
  *  handmade  직접 제작한 도자기 조명이면 true
  *  madeToOrder  주문 후 제작이면 소요 기간 문구, 재고 상품이면 비워 두세요
- *  shape     그림 모양을 따로 정할 때 (예: 'moonjar' 달항아리). 없으면 category 모양
+ *  shape     그림 모양을 따로 정할 때 ('cup' 컵 램프, 'moonjar' 달항아리). 없으면 category 모양
  *  image     사진 경로 (예: 'images/sian-pendant.jpg'). 없으면 그림으로 대신 보여줍니다
  *  glaze     유약 색 메모 (지금 그림에는 쓰지 않음)
  */

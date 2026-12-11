@@ -3,43 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#5f63a8">
-  <title>SUNFLECK — 흙으로 빚은 빛</title>
+  <meta name="theme-color" content="#ddd6ca">
+  <title>SUNFLECK</title>
   <meta name="description" content="직접 빚은 도자기 조명과 엄선한 조명 브랜드를 소개하는 조명 전문 숍">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="logo" href="#/">SUNFLECK</a>
-      <nav class="nav" aria-label="주요 메뉴">
-        <a href="#/shop">전체 조명</a>
-        <a href="#/brand/sian">시안</a>
-        <a href="#/brand/kinyomin">킨요민</a>
-        <a href="#/brands">브랜드</a>
-        <a href="#/about">소개</a>
-      </nav>
-      <a class="cart-link" href="#/cart">장바구니 <span id="cart-count" class="badge">0</span></a>
-    </div>
-  </header>
+  <button class="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer">
+    <span></span><span></span><span></span>
+  </button>
 
-  <main id="app" class="wrap" tabindex="-1"></main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div>
-        <strong class="logo">SUNFLECK</strong>
-        <p>조명만 다루는 가게. 직접 빚은 도자기 조명과 함께 고른 브랜드를 소개합니다.</p>
-      </div>
-      <div>
-        <p>주문·입점 문의 <a id="footer-email" href="#"></a></p>
-        <p class="muted">© <span id="year"></span> SUNFLECK</p>
-      </div>
+  <div class="backdrop" data-close></div>
+  <nav id="drawer" class="drawer" aria-label="제품" inert>
+    <button class="close-btn" type="button" aria-label="메뉴 닫기" data-close></button>
+    <div id="drawer-list" class="drawer-list"></div>
+    <div class="drawer-foot">
+      <a href="#/">처음으로</a>
+      <a href="#/cart">장바구니 <span data-cart-count>0</span></a>
     </div>
-  </footer>
+  </nav>
+
+  <main id="app" tabindex="-1"></main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

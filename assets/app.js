@@ -12,113 +12,116 @@
   const catOf = (id) => CATEGORIES.find((c) => c.id === id);
   const productOf = (id) => PRODUCTS.find((p) => p.id === id);
 
-  /* ---------- 크레용 그림 (사진이 없을 때) ---------- */
+  /* ---------- 종이를 오려 붙인 듯한 조명 그림 (사진이 없을 때) ---------- */
   let svgSeq = 0;
 
-  // 공통 정의: 노란 빛 구름, 크레용 번짐, 거친 선
+  // 컵 모양 도자기 램프: 넓게 벌어진 입구 → 허리 → 살짝 넓은 바닥
+  const CUP = 'M29,91 C34,130 52,160 60,188 C66,212 52,240 47,266 C47,273 153,273 153,266 C148,240 134,212 140,188 C148,160 166,130 171,91 C150,83 50,83 29,91 Z';
+  // 분홍빛 마블 무늬
+  const STREAKS = `
+    <path d="M24,118 C60,132 74,104 104,128 S150,150 180,118" stroke="#eab1ae" stroke-width="7" opacity=".45"/>
+    <path d="M30,104 C58,116 80,98 110,112 S154,124 176,104" stroke="#d98a8f" stroke-width="1.6" opacity=".55"/>
+    <path d="M40,160 C70,150 84,184 112,170 S140,150 160,168" stroke="#eab1ae" stroke-width="5" opacity=".4"/>
+    <path d="M52,182 C76,176 90,200 118,192 S140,176 150,190" stroke="#cf7d84" stroke-width="1.2" opacity=".5"/>
+    <path d="M44,238 C70,226 96,252 124,236 S146,230 158,244" stroke="#eab1ae" stroke-width="6" opacity=".4"/>
+    <path d="M46,252 C80,246 100,262 156,254" stroke="#d98a8f" stroke-width="1.3" opacity=".5"/>`;
+
+  // 오려 낸 종이처럼 가장자리를 살짝 흔들고, 아주 옅은 그림자를 준다
   function defs(n) {
     return `<defs>
-      <radialGradient id="py${n}" cx="45%" cy="42%" r="60%">
-        <stop offset="0" stop-color="#fff9dc"/><stop offset=".55" stop-color="#ffeaa0"/>
-        <stop offset="1" stop-color="#ffd970" stop-opacity=".7"/></radialGradient>
-      <radialGradient id="jw${n}" cx="42%" cy="48%" r="65%">
-        <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fffaf2"/>
-        <stop offset="1" stop-color="#e4ebf8"/></radialGradient>
-      <filter id="fz${n}" x="-30%" y="-30%" width="160%" height="160%">
-        <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="${n}" result="t"/>
-        <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>
-        <feDisplacementMap in="b" in2="t" scale="7"/></filter>
-      <filter id="rg${n}" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${n + 3}"/>
-        <feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
-      <filter id="sf${n}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
-      <filter id="sh${n}" filterUnits="userSpaceOnUse" x="0" y="150" width="200" height="60"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="cut${n}" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${n % 7 + 3}"/>
+        <feDisplacementMap in="SourceGraphic" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feDropShadow in="d" dx="1.2" dy="2.4" stdDeviation="1.6" flood-color="#6b5a44" flood-opacity=".22"/>
+      </filter>
+      <radialGradient id="dome${n}" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#fffdf2"/>
+        <stop offset=".3" stop-color="#fff0b8"/>
+        <stop offset=".62" stop-color="#ffdc72" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#ffd25a" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="core${n}" cx="50%" cy="100%" r="100%" fx="50%" fy="100%">
+        <stop offset="0" stop-color="#fffef6"/>
+        <stop offset=".35" stop-color="#fff4c6"/>
+        <stop offset=".7" stop-color="#ffe38a" stop-opacity=".75"/>
+        <stop offset="1" stop-color="#ffd866" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="warm${n}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/>
+        <stop offset=".55" stop-color="#ffd98c" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#ffd98c" stop-opacity="0"/>
+      </linearGradient>
     </defs>`;
   }
 
-  // 몽글몽글한 빛 구름
-  const puff = (n, cx, cy, r, d = 0) => {
-    // 동그라미 몇 개를 겹쳐 구름처럼
-    const bumps = [[0, 0, 1], [-.55, .18, .62], [.55, .12, .66], [-.2, -.5, .6], [.3, -.42, .55]]
-      .map(([dx, dy, k]) => `<circle cx="${(cx + dx * r).toFixed(1)}" cy="${(cy + dy * r).toFixed(1)}" r="${(r * k).toFixed(1)}"/>`).join('');
-    return `<g class="puff" style="animation-delay:${d}s;transform-origin:${cx}px ${cy}px">
-      <circle cx="${cx}" cy="${cy}" r="${r * 1.45}" fill="#ffe8a0" opacity=".28" filter="url(#sf${n})"/>
-      <g fill="url(#py${n})" opacity=".82" filter="url(#fz${n})">${bumps}</g></g>`;
-  };
+  // 빛: 입구(cx, y) 위에 얹힌 밝은 반원 돔 + 주변으로 번지는 옅은 빛
+  const dome = (n, cx, y, w) => `<g class="glow">
+      <circle cx="${cx}" cy="${y - w * .3}" r="${w * 1.5}" fill="url(#dome${n})" opacity=".55"/>
+      <clipPath id="up${n}"><rect x="${cx - w * 1.2}" y="${y - w * 1.2}" width="${w * 2.4}" height="${w * 1.2}"/></clipPath>
+      <ellipse cx="${cx}" cy="${y}" rx="${w * 1.02}" ry="${w * .92}" fill="url(#core${n})" clip-path="url(#up${n})"/>
+    </g>`;
 
-  const MOONJAR = 'M85 35 C 87 39, 89 43, 87 48 C 53 55, 27 80, 26 110 C 25 140, 48 163, 74 171 C 76 175, 78 179, 79 184 L121 184 C 122 179, 124 175, 126 171 C 152 163, 175 140, 174 110 C 173 80, 147 55, 113 48 C 111 43, 113 39, 115 35 Z';
+  // 한 덩어리 몸체 + 무늬 + 안쪽이 따뜻해지는 층
+  const body = (n, d) => `
+    <clipPath id="b${n}"><path d="${d}"/></clipPath>
+    <g filter="url(#cut${n})"><path d="${d}" fill="#f8f3eb"/></g>
+    <g clip-path="url(#b${n})" fill="none" stroke-linecap="round">${STREAKS}</g>
+    <path class="warm" d="${d}" fill="url(#warm${n})"/>`;
 
-  function moonjar(n) {
+  function cupLamp(n, withCord) {
     return `
-      
-      <ellipse cx="100" cy="186" rx="56" ry="7" fill="rgba(40,40,110,.35)" filter="url(#sh${n})"/>
-      <g filter="url(#rg${n})">
-        <path d="${MOONJAR}" fill="url(#jw${n})"/>
-        <clipPath id="mc${n}"><path d="${MOONJAR}"/></clipPath>
-        <g clip-path="url(#mc${n})">
-          <ellipse cx="184" cy="118" rx="48" ry="92" fill="rgba(110,105,190,.18)" filter="url(#sf${n})"/>
-          <ellipse cx="100" cy="102" rx="46" ry="40" fill="#fff1b8" opacity=".55" filter="url(#sf${n})"/>
-        </g>
-        <path d="M27 108 C 62 114, 138 114, 173 108" fill="none" stroke="rgba(150,140,200,.25)" stroke-width="1.2"/>
-        <ellipse cx="100" cy="35" rx="16" ry="3.4" fill="#e3e9f6"/>
-        <ellipse cx="100" cy="35.5" rx="12" ry="2" fill="#ffe27a"/>
-      </g>
-      <ellipse cx="58" cy="86" rx="5" ry="20" fill="#fff" opacity=".9" transform="rotate(22 58 86)" filter="url(#rg${n})"/>`;
+      ${dome(n, 100, 91, 71)}
+      ${withCord ? `<path class="cord" d="M148,268 C178,290 204,292 226,280" fill="none" stroke="#f8f3eb" stroke-width="3.2" stroke-linecap="round" filter="url(#cut${n})"/>` : ''}
+      ${body(n, CUP)}
+      <ellipse cx="100" cy="90.5" rx="69" ry="5.5" fill="#e8dfd0"/>
+      <ellipse class="rim" cx="100" cy="90.5" rx="69" ry="5.5" fill="#fff6d2"/>`;
   }
+
+  const SHAPES = {
+    cup: (n) => cupLamp(n, false),
+    table: (n) => cupLamp(n, false),
+    pendant: (n) => `
+      <g class="glow"><path d="M46,176 L14,298 L186,298 L154,176 Z" fill="url(#dome${n})" opacity=".8"/></g>
+      <path d="M100,0 V84" stroke="#f8f3eb" stroke-width="2.4"/>
+      ${body(n, 'M38,176 C38,118 70,84 100,84 C130,84 162,118 162,176 C130,184 70,184 38,176 Z')}
+      <ellipse class="rim" cx="100" cy="177" rx="60" ry="5" fill="#fff6d2"/>`,
+    wall: (n) => `
+      ${dome(n, 100, 120, 56)}
+      <g filter="url(#cut${n})"><rect x="76" y="96" width="48" height="150" rx="6" fill="#efe8dc"/></g>
+      ${body(n, 'M44,120 C70,112 130,112 156,120 C154,190 126,220 100,220 C74,220 46,190 44,120 Z')}
+      <ellipse class="rim" cx="100" cy="119.5" rx="55" ry="4.5" fill="#fff6d2"/>`,
+    floor: (n) => `
+      ${dome(n, 100, 58, 44)}
+      <g filter="url(#cut${n})">
+        <path d="M100,120 V272" stroke="#f8f3eb" stroke-width="5"/>
+        <ellipse cx="100" cy="274" rx="40" ry="8" fill="#f8f3eb"/>
+      </g>
+      ${body(n, 'M56,58 C80,52 120,52 144,58 C138,86 130,112 126,126 C110,130 90,130 74,126 C70,112 62,86 56,58 Z')}
+      <ellipse class="rim" cx="100" cy="57.5" rx="44" ry="4" fill="#fff6d2"/>`,
+    moonjar: (n) => `
+      <g class="glow"><circle cx="100" cy="160" r="120" fill="url(#dome${n})"/></g>
+      ${body(n, 'M74,70 C74,62 126,62 126,70 C126,78 120,82 132,86 C178,100 186,150 180,186 C174,226 142,252 112,256 C108,262 92,262 88,256 C58,252 26,226 20,186 C14,150 22,100 68,86 C80,82 74,78 74,70 Z')}`,
+  };
 
   function lampSVG(shape) {
     const n = ++svgSeq;
-    const W = '#fffaf2', S = 'rgba(110,105,190,.18)', L = '#fff8ee';
-    let body = '';
-    switch (shape) {
-      case 'moonjar':
-        body = moonjar(n);
-        break;
-      case 'pendant':
-        body = `${puff(n, 100, 156, 24, 0)}
-          <g filter="url(#rg${n})">
-            <path d="M100 0 L100 70" stroke="${L}" stroke-width="2" stroke-linecap="round"/>
-            <rect x="94" y="64" width="12" height="12" rx="3" fill="${L}"/>
-            <path d="M100 74 C 70 74 52 100 46 128 L 154 128 C 148 100 130 74 100 74 Z" fill="${W}"/>
-            <path d="M100 74 C 118 74 140 96 154 128 L 130 128 C 126 104 114 84 100 74 Z" fill="${S}"/>
-            <ellipse cx="100" cy="128" rx="54" ry="6" fill="#ffe27a"/></g>`;
-        break;
-      case 'table':
-        body = `${puff(n, 100, 46, 24, 0)}${puff(n, 120, 22, 12, .9)}
-          <ellipse cx="100" cy="186" rx="44" ry="7" fill="rgba(40,40,110,.35)" filter="url(#sh${n})"/>
-          <g filter="url(#rg${n})">
-            <path d="M70 56 L 130 56 L 146 100 L 54 100 Z" fill="${W}"/>
-            <path d="M112 56 L 130 56 L 146 100 L 124 100 Z" fill="${S}"/>
-            <ellipse cx="100" cy="100" rx="46" ry="5" fill="#ffe27a"/>
-            <path d="M100 106 C 72 106 64 132 68 152 C 72 174 86 184 100 184 C 114 184 128 174 132 152 C 136 132 128 106 100 106 Z" fill="${W}"/>
-            <path d="M100 106 C 122 108 136 130 132 152 C 128 174 114 184 100 184 C 116 174 122 152 118 130 C 116 118 110 110 100 106 Z" fill="${S}"/></g>`;
-        break;
-      case 'wall':
-        body = `${puff(n, 100, 56, 22, 0)}${puff(n, 100, 26, 12, .7)}${puff(n, 100, 166, 16, 1.3)}
-          <g filter="url(#rg${n})">
-            <rect x="84" y="72" width="32" height="72" rx="16" fill="rgba(255,248,238,.5)"/>
-            <path d="M68 86 C 68 140 84 150 100 150 C 116 150 132 140 132 86 Z" fill="${W}"/>
-            <path d="M112 86 L 132 86 C 132 140 116 150 100 150 C 114 140 114 110 112 86 Z" fill="${S}"/>
-            <ellipse cx="100" cy="86" rx="32" ry="5" fill="#ffe27a"/></g>`;
-        break;
-      case 'floor':
-        body = `${puff(n, 100, 98, 18, 0)}
-          <g filter="url(#rg${n})">
-            <path d="M76 22 C 60 30 54 52 52 66 L 148 66 C 146 52 140 30 124 22 Z" fill="${W}"/>
-            <path d="M108 22 L 124 22 C 140 30 146 52 148 66 L 128 66 C 126 48 120 32 108 22 Z" fill="${S}"/>
-            <ellipse cx="100" cy="66" rx="48" ry="5" fill="#ffe27a"/>
-            <path d="M100 70 L100 178 M100 176 L 72 194 M100 176 L 128 194 M100 176 L 100 196" stroke="${L}" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
-        break;
-    }
-    return `<svg class="lamp" viewBox="0 0 200 200" role="img" aria-hidden="true">${defs(n)}${body}</svg>`;
+    const draw = SHAPES[shape] || SHAPES.cup;
+    return `<svg class="lamp" viewBox="-30 -10 260 310" aria-hidden="true" focusable="false">${defs(n)}${draw(n)}</svg>`;
   }
-
-  // 제목 옆 작은 반짝임
-  const doodleStar = () =>
-    `<svg class="doodle-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 C 21 14, 26 19, 38 20 C 26 21, 21 26, 20 38 C 19 26, 14 21, 2 20 C 14 19, 19 14, 20 2 Z" fill="#fff"/></svg>`;
 
   function visual(p) {
     return p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : lampSVG(p.shape || p.category);
+  }
+
+  // 벽 스위치 (토글 레버)
+  function switchSVG() {
+    const n = ++svgSeq;
+    return `<svg viewBox="0 0 60 92" aria-hidden="true" focusable="false">${defs(n)}
+      <g filter="url(#cut${n})"><rect x="5" y="4" width="50" height="84" rx="12" fill="#f8f3eb"/></g>
+      <circle class="led" cx="30" cy="12.5" r="2.4"/>
+      <rect x="21" y="20" width="18" height="56" rx="9" fill="#e6ddcf"/>
+      <g class="knob"><circle cx="30" cy="62" r="10.5" fill="#fbf8f2" filter="url(#cut${n})"/></g>
+    </svg>`;
   }
 
   /* ---------- cart ---------- */
@@ -134,7 +137,9 @@
     },
   };
   function updateBadge() {
-    document.getElementById('cart-count').textContent = cart.lines().reduce((n, l) => n + l.qty, 0);
+    const n = cart.lines().reduce((s, l) => s + l.qty, 0);
+    document.querySelectorAll('[data-cart-count]').forEach((el) => { el.textContent = n; });
+    menuBtn.classList.toggle('has-items', n > 0);
   }
 
   let toastTimer;
@@ -144,11 +149,52 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
+  /* ---------- 메뉴 (좌측 상단 세 줄) ---------- */
+  const menuBtn = document.querySelector('.menu-btn');
+  const drawer = document.getElementById('drawer');
+
+  function renderDrawer() {
+    document.getElementById('drawer-list').innerHTML = BRANDS.map((b) => {
+      const list = PRODUCTS.filter((p) => p.brand === b.id);
+      if (!list.length) return '';
+      return `<section>
+        <h2><a href="#/brand/${esc(b.id)}">${esc(b.nameEn)} <span>${esc(b.name)}</span></a></h2>
+        <ul>${list.map((p) => `<li><a class="d-item" href="#/product/${esc(p.id)}">
+          <span class="d-thumb">${visual(p)}</span>
+          <span><span class="d-name">${esc(p.name)}</span><span class="d-price">${won(p.price)}</span></span>
+        </a></li>`).join('')}</ul>
+      </section>`;
+    }).join('') + `<a class="d-all" href="#/shop">전체 조명 보기</a>`;
+  }
+
+  function openMenu() {
+    document.body.classList.add('menu-open');
+    drawer.inert = false;
+    menuBtn.setAttribute('aria-expanded', 'true');
+    menuBtn.setAttribute('aria-label', '메뉴 닫기');
+    drawer.querySelector('.close-btn').focus();
+  }
+  function closeMenu(returnFocus) {
+    if (!document.body.classList.contains('menu-open')) return;
+    document.body.classList.remove('menu-open');
+    drawer.inert = true;
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', '메뉴 열기');
+    if (returnFocus) menuBtn.focus();
+  }
+  menuBtn.addEventListener('click', () =>
+    document.body.classList.contains('menu-open') ? closeMenu(true) : openMenu());
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) closeMenu(true);
+    else if (e.target.closest('.drawer a')) closeMenu(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(true); });
+
   /* ---------- pieces ---------- */
   function productCard(p) {
     const b = brandOf(p.brand);
     return `<a class="product-card" href="#/product/${esc(p.id)}">
-      <div class="thumb frame">${visual(p)}</div>
+      <div class="thumb">${visual(p)}</div>
       <div class="meta">
         <div class="brand">${esc(b ? b.nameEn : '')}</div>
         <div class="name">${esc(p.name)}</div>
@@ -157,11 +203,12 @@
   }
 
   function brandCard(b) {
+    const first = PRODUCTS.find((p) => p.brand === b.id);
     return `<a class="brand-card" href="#/brand/${esc(b.id)}">
-      <div class="frame">${lampSVG('moonjar')}</div>
+      <div class="thumb">${first ? visual(first) : lampSVG('cup')}</div>
       <div>
         <span class="tag">${b.type === 'atelier' ? '직접 제작' : '입점 브랜드'}</span>
-        <h3>${esc(b.name)} <small class="muted">${esc(b.nameEn)}</small></h3>
+        <h3>${esc(b.nameEn)} <small class="muted">${esc(b.name)}</small></h3>
         <p>${esc(b.tagline)}</p>
       </div></a>`;
   }
@@ -174,41 +221,32 @@
     </div>`;
   }
 
-  /* ---------- pages ---------- */
+  /* ---------- 첫 화면: 글 없이, 조명과 스위치만 ---------- */
+  let lit = false;
+
   function pageHome() {
-    const ateliers = BRANDS.filter((b) => b.type === 'atelier');
-    const featured = PRODUCTS.filter((p) => p.featured);
-    return `
-      <div class="hero">
-        <div>
-          <p class="eyebrow">조명만 파는 가게</p>
-          <h1>흙으로 빚은<br class="br-m"> <em>빛</em></h1>
-          <p>조명만 다루는 가게입니다. ${ateliers.map((b) => esc(b.name)).join(', ')}의 도자기 조명은 작업실에서 직접 빚고 구워 만듭니다.</p>
-          <div class="btn-row">
-            <a class="btn" href="#/shop">조명 둘러보기</a>
-            <a class="btn ghost" href="#/about">만드는 이야기</a>
-          </div>
+    const n = ++svgSeq;
+    return `<section class="scene">
+        <h1 class="sr-only">${esc(SHOP.name)}</h1>
+        <div class="stage">
+          <div class="halo" aria-hidden="true"></div>
+          <svg class="hero-lamp" viewBox="0 0 200 300" aria-hidden="true" focusable="false">${defs(n)}${cupLamp(n, true)}</svg>
+          <button class="switch" type="button" aria-pressed="${lit}" aria-label="조명 켜기">${switchSVG()}</button>
         </div>
-      </div>
+      </section>`;
+  }
 
-      <section>
-        <div class="section-head"><h2>아틀리에 컬렉션 ${doodleStar()}</h2><a href="#/brands">모든 브랜드</a></div>
-        <div class="brand-grid">${ateliers.map(brandCard).join('')}</div>
-      </section>
+  function setLit(on) {
+    lit = on;
+    document.body.classList.toggle('lit', on);
+    const sw = document.querySelector('.switch');
+    if (sw) sw.setAttribute('aria-pressed', String(on));
+  }
 
-      <section>
-        <div class="section-head"><h2>종류별로 보기</h2></div>
-        <div class="cat-grid">${CATEGORIES.map((c) => `
-          <a class="cat-tile frame" href="#/shop?cat=${c.id}">${lampSVG(c.id)}<div>${esc(c.name)}</div></a>`).join('')}
-        </div>
-      </section>
-
-      <section>
-        <div class="section-head"><h2>지금 소개하는 조명 ${doodleStar()}</h2><a href="#/shop">전체 보기</a></div>
-        <div class="product-grid">${featured.map(productCard).join('')}</div>
-      </section>
-
-      <section>${partnerCTA()}</section>`;
+  function bindHome() {
+    document.querySelector('.switch').addEventListener('click', () => setLit(!lit));
+    document.querySelector('.hero-lamp').addEventListener('click', () => setLit(!lit));
+    setLit(lit);
   }
 
   const filterState = { brand: 'all', cat: 'all', handmade: false, sort: 'new' };
@@ -270,10 +308,10 @@
     const list = PRODUCTS.filter((p) => p.brand === b.id);
     return `
       <div class="brand-hero">
-        <div class="art frame">${lampSVG('moonjar')}</div>
+        <div class="art thumb">${list[0] ? visual(list[0]) : lampSVG('cup')}</div>
         <div>
           <span class="tag">${b.type === 'atelier' ? '직접 제작 · 도자기 조명' : '입점 브랜드'}</span>
-          <h1>${esc(b.name)} <small class="muted">${esc(b.nameEn)}</small></h1>
+          <h1>${esc(b.nameEn)} <small class="muted">${esc(b.name)}</small></h1>
           <p>${esc(b.description)}</p>
         </div>
       </div>
@@ -316,7 +354,7 @@
     return `
       <div class="breadcrumb"><a href="#/shop">전체 조명</a> / ${b ? `<a href="#/brand/${esc(b.id)}">${esc(b.name)}</a> / ` : ''}${esc(p.name)}</div>
       <div class="detail">
-        <div class="gallery frame">${visual(p)}</div>
+        <div class="gallery thumb">${visual(p)}</div>
         <div>
           ${p.handmade ? '<span class="tag">직접 만든 도자기 조명</span>' : ''}
           <h1>${esc(p.name)}</h1>
@@ -365,7 +403,7 @@
       <div class="cart">
         <div>${lines.map(({ p, qty }) => `
           <div class="cart-item">
-            <div class="thumb frame">${visual(p)}</div>
+            <div class="thumb">${visual(p)}</div>
             <div>
               <a href="#/product/${esc(p.id)}">${esc(p.name)}</a>
               <div class="muted" style="font-size:13px">${esc(brandOf(p.brand)?.name)}${p.madeToOrder ? ` · 주문 제작 ${esc(p.madeToOrder)}` : ''}</div>
@@ -429,6 +467,16 @@
     return `<div class="empty"><h1 class="page-title">페이지를 찾을 수 없어요</h1><a class="btn" href="#/">처음으로</a></div>`;
   }
 
+  function footer() {
+    return `<footer class="foot">
+      <a href="#/">${esc(SHOP.name)}</a>
+      <a href="#/about">소개</a>
+      <a href="#/brands">브랜드</a>
+      <a href="mailto:${esc(SHOP.contactEmail)}">${esc(SHOP.contactEmail)}</a>
+      <span>© ${new Date().getFullYear()}</span>
+    </footer>`;
+  }
+
   /* ---------- router ---------- */
   function route() {
     $app.removeEventListener('click', onCartClick);
@@ -439,7 +487,7 @@
     let html, after, title = SHOP.name;
 
     switch (parts[0]) {
-      case undefined: html = pageHome(); break;
+      case undefined: html = pageHome(); after = bindHome; break;
       case 'shop': html = pageShop(params); after = bindShop; title = '전체 조명'; break;
       case 'brands': html = pageBrands(); title = '브랜드'; break;
       case 'brand': html = pageBrand(parts[1]); title = brandOf(parts[1])?.name || title; break;
@@ -448,18 +496,18 @@
       case 'about': html = pageAbout(); title = '소개'; break;
       default: html = pageNotFound();
     }
-    $app.innerHTML = html;
+    const home = parts[0] === undefined;
+    document.body.classList.toggle('is-home', home);
+    if (!home) document.body.classList.remove('lit');
+    $app.innerHTML = home ? html : `<div class="page">${html}</div>${footer()}`;
     if (after) after();
     document.title = title === SHOP.name ? `${SHOP.name} — ${SHOP.tagline}` : `${title} · ${SHOP.name}`;
-    document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + path));
   }
 
   window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
   window.addEventListener('storage', (e) => { if (e.key === CART_KEY) updateBadge(); });
 
-  const mail = document.getElementById('footer-email');
-  mail.textContent = SHOP.contactEmail; mail.href = 'mailto:' + SHOP.contactEmail;
-  document.getElementById('year').textContent = new Date().getFullYear();
+  renderDrawer();
   updateBadge();
   route();
 })();
