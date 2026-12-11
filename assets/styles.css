@@ -113,6 +113,8 @@ main { flex: 1; min-height: 70vh; outline: none; padding-bottom: 80px; }
 }
 .hero-art { aspect-ratio: 4/5; max-width: 420px; width: 100%; justify-self: center; align-self: end; display: grid; place-items: center; margin-bottom: -40px; }
 .hero-art svg { width: 88%; }
+.hero-art { place-items: end center; }
+.hero-art svg { margin-bottom: 8%; }
 .bokeh { position: absolute; border-radius: 50%; background: #fff; filter: blur(1px); opacity: .9;
   box-shadow: 0 0 8px 2px rgba(255, 255, 255, .8); animation: drift 9s ease-in-out infinite; }
 @keyframes drift { 50% { transform: translateY(12px); opacity: .55; } }

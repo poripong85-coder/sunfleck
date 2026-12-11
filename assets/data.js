@@ -56,6 +56,7 @@ const CATEGORIES = [
  *  category  CATEGORIES 의 id — 그림 모양도 이걸로 정해집니다
  *  handmade  직접 제작한 도자기 조명이면 true
  *  madeToOrder  주문 후 제작이면 소요 기간 문구, 재고 상품이면 비워 두세요
+ *  shape     그림 모양을 따로 정할 때 (예: 'moonjar' 달항아리). 없으면 category 모양
  *  image     사진 경로 (예: 'images/sian-pendant.jpg'). 없으면 그림으로 대신 보여줍니다
  *  glaze     그림에 쓰는 유약 색
  */
@@ -78,9 +79,10 @@ const PRODUCTS = [
   },
   {
     id: 'sian-table-dal',
-    name: '달 테이블 램프',
+    name: '달항아리 램프',
     brand: 'sian',
     category: 'table',
+    shape: 'moonjar',
     price: 320000,
     handmade: true,
     madeToOrder: '약 3–4주',
@@ -89,7 +91,7 @@ const PRODUCTS = [
     size: '지름 22cm · 높이 38cm',
     socket: 'E26',
     bulb: 'LED 6W 이하 권장 (별도)',
-    description: '둥근 몸체 위에 얹은 도자 갓. 침실과 거실 어디에나 조용히 놓입니다.',
+    description: '얇게 빚은 백자 달항아리 안에 불을 넣었습니다. 흙을 통과한 빛이 은은하게 번집니다.',
     featured: true,
   },
   {

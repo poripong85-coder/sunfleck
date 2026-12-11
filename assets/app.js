@@ -51,6 +51,35 @@
           <path d="M112 86 L 132 86 C 132 140 116 150 100 150 C 114 140 114 110 112 86 Z" fill="${shade}"/>
           <ellipse cx="100" cy="86" rx="32" ry="5" fill="#fff3d0"/>`;
         break;
+      case 'moonjar': {
+        const jar = 'M85 35 C 87 39, 89 43, 87 48 C 53 55, 27 80, 26 110 C 25 140, 48 163, 74 171 C 76 175, 78 179, 79 184 L121 184 C 122 179, 124 175, 126 171 C 152 163, 175 140, 174 110 C 173 80, 147 55, 113 48 C 111 43, 113 39, 115 35 Z';
+        body = `<defs>
+            <radialGradient id="mh${n}" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff6dc" stop-opacity=".95"/><stop offset=".5" stop-color="#fff1d0" stop-opacity=".4"/>
+              <stop offset="1" stop-color="#fff1d0" stop-opacity="0"/></radialGradient>
+            <radialGradient id="mj${n}" cx="44%" cy="50%" r="64%">
+              <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fbf7ee"/>
+              <stop offset=".85" stop-color="#efeae1"/><stop offset="1" stop-color="#e2ddd3"/></radialGradient>
+            <radialGradient id="mi${n}" cx="50%" cy="56%" r="46%">
+              <stop offset="0" stop-color="#ffecbe" stop-opacity=".75"/><stop offset=".55" stop-color="#fff3d6" stop-opacity=".3"/>
+              <stop offset="1" stop-color="#fff8ea" stop-opacity="0"/></radialGradient>
+            <filter id="mb${n}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter>
+            <filter id="ms${n}"><feGaussianBlur stdDeviation="2.5"/></filter>
+          </defs>
+          <ellipse class="glow" cx="100" cy="110" rx="100" ry="92" fill="url(#mh${n})"/>
+          <path class="glow" d="${jar}" fill="#ffe3a4" opacity=".8" filter="url(#mb${n})"/>
+          <ellipse cx="100" cy="186" rx="40" ry="4.5" fill="rgba(40,95,95,.14)" filter="url(#ms${n})"/>
+          <path d="${jar}" fill="url(#mj${n})"/>
+          <path class="glow" d="${jar}" fill="url(#mi${n})"/>
+          <clipPath id="mc${n}"><path d="${jar}"/></clipPath>
+          <g clip-path="url(#mc${n})"><ellipse cx="182" cy="118" rx="46" ry="90" fill="rgba(60,100,100,.13)" filter="url(#mb${n})"/>
+            <ellipse cx="100" cy="182" rx="70" ry="16" fill="rgba(60,100,100,.06)" filter="url(#ms${n})"/></g>
+          <path d="M27 108 C 62 114, 138 114, 173 108" fill="none" stroke="rgba(160,145,120,.16)" stroke-width="1"/>
+          <ellipse cx="60" cy="88" rx="5" ry="22" fill="#fff" opacity=".75" transform="rotate(22 60 88)" filter="url(#ms${n})"/>
+          <ellipse cx="100" cy="35" rx="16" ry="3.4" fill="#ebe4d7"/>
+          <ellipse cx="100" cy="35.4" rx="12" ry="2" fill="#fff0c4"/>`;
+        break;
+      }
       case 'floor':
         body = `<ellipse class="glow" cx="100" cy="60" rx="70" ry="54" fill="url(#${g})"/>
           <path d="M76 22 C 60 30 54 52 52 66 L 148 66 C 146 52 140 30 124 22 Z" fill="${glaze}"/>
@@ -73,7 +102,7 @@
   }
 
   function visual(p) {
-    return p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : lampSVG(p.category, p.glaze);
+    return p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : lampSVG(p.shape || p.category, p.glaze);
   }
 
   /* ---------- cart ---------- */
@@ -144,7 +173,7 @@
             <a class="btn ghost" href="#/about">만드는 이야기</a>
           </div>
         </div>
-        <div class="hero-art dome">${lampSVG('pendant', '#f7f4ee')}${bokeh(9)}</div>
+        <div class="hero-art dome">${lampSVG('moonjar')}${bokeh(9)}</div>
       </div>
 
       <section>
