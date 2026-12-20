@@ -210,32 +210,68 @@
     </div>`;
   }
 
-  /* ---------- 첫 화면: 글 없이, 조명과 스위치만 ---------- */
-  let lit = false;
+  /* ---------- 첫 화면: 글 없이, 여러 조명이 와글와글 ---------- */
+  // 장면 좌표 1200×800, 바닥선 y=650. 조명 그림의 원래 좌표(가운데 x=100)를 옮겨 놓는다.
+  // [모양, 가운데 x, 기준 y, 크기]  기준 y: 테이블·플로어는 바닥, 펜던트는 갓 아래, 벽등은 위쪽
+  const FLOOR = 650;
+  const CROWD = [
+    ['wall', 118, 170, .78], ['wall', 760, 120, .55],
+    ['pendant', 330, 330, .92], ['pendant', 520, 225, .62], ['pendant', 885, 370, .86], ['pendant', 1015, 205, .52],
+    ['floor', 228, FLOOR, 1.5], ['floor', 1085, FLOOR, 1.22],
+    ['moonjar', 400, FLOOR, .95], ['cup', 960, FLOOR, .8], ['moonjar', 868, FLOOR, .56],
+    ['cup', 600, FLOOR, 1.25, 'main'], ['cup', 492, FLOOR, .5], ['moonjar', 1000, FLOOR, .36],
+  ];
+  const BASE = { cup: 272, table: 272, floor: 282, moonjar: 260 };
+  const lampsOn = new Set();
+
+  function crowdItem([shape, cx, y, k, main], i) {
+    const n = ++svgSeq;
+    const ty = shape === 'pendant' ? y - 184 * k : shape === 'wall' ? y - 96 * k : y - BASE[shape] * k;
+    const cord = shape === 'pendant' ? `<path d="M${cx},-2000 V${ty}" stroke="#f8f3eb" stroke-width="${2.4 * k}"/>` : '';
+    const art = main ? cupLamp(n, true) : SHAPES[shape](n);
+    return `${cord}<g class="item${lampsOn.has(i) ? ' on' : ''}" data-i="${i}" style="--d:${(i * 83) % 700}ms"
+      transform="translate(${cx - 100 * k} ${ty}) scale(${k})">${defs(n)}${art}</g>`;
+  }
 
   function pageHome() {
-    const n = ++svgSeq;
     return `<section class="scene">
         <h1 class="sr-only">${esc(SHOP.name)}</h1>
+        <div class="halo" aria-hidden="true"></div>
         <div class="stage">
-          <div class="halo" aria-hidden="true"></div>
-          <svg class="hero-lamp" viewBox="0 0 200 300" aria-hidden="true" focusable="false">${defs(n)}${cupLamp(n, true)}</svg>
-          <button class="switch" type="button" aria-pressed="${lit}" aria-label="조명 켜기">${switchSVG()}</button>
+          <svg class="crowd" viewBox="0 0 1200 800" aria-hidden="true" focusable="false">${CROWD.map(crowdItem).join('')}</svg>
+          <button class="switch" type="button" aria-pressed="false" aria-label="조명 모두 켜기">${switchSVG()}</button>
         </div>
       </section>`;
   }
 
-  function setLit(on) {
-    lit = on;
-    document.body.classList.toggle('lit', on);
+  function syncLights() {
+    const all = lampsOn.size === CROWD.length;
+    document.querySelectorAll('.crowd .item').forEach((g) => g.classList.toggle('on', lampsOn.has(+g.dataset.i)));
+    document.body.classList.toggle('lit', lampsOn.size > 0);
+    const scene = document.querySelector('.scene');
+    if (scene) scene.style.setProperty('--lit', (lampsOn.size / CROWD.length).toFixed(2));
     const sw = document.querySelector('.switch');
-    if (sw) sw.setAttribute('aria-pressed', String(on));
+    if (sw) {
+      sw.setAttribute('aria-pressed', String(all));
+      sw.setAttribute('aria-label', all ? '조명 모두 끄기' : '조명 모두 켜기');
+    }
   }
 
   function bindHome() {
-    document.querySelector('.switch').addEventListener('click', () => setLit(!lit));
-    document.querySelector('.hero-lamp').addEventListener('click', () => setLit(!lit));
-    setLit(lit);
+    document.querySelector('.switch').addEventListener('click', () => {
+      const turnOn = lampsOn.size < CROWD.length;
+      CROWD.forEach((_, i) => (turnOn ? lampsOn.add(i) : lampsOn.delete(i)));
+      syncLights();
+    });
+    // 조명 하나를 누르면 그 조명만 켜고 끈다
+    document.querySelector('.crowd').addEventListener('click', (e) => {
+      const g = e.target.closest('.item');
+      if (!g) return;
+      const i = +g.dataset.i;
+      lampsOn.has(i) ? lampsOn.delete(i) : lampsOn.add(i);
+      syncLights();
+    });
+    syncLights();
   }
 
   const filterState = { brand: 'all', cat: 'all', handmade: false, sort: 'new' };
