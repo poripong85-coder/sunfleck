@@ -154,7 +154,7 @@
             <div><dt>제품을 팔지 않습니다</dt><dd>협찬도 공동구매도 없습니다. 직접 짠 코스, 목록, 순서가 상품입니다.</dd></div>
             <div><dt>키워드 하나로 시작합니다</dt><dd>‘비수기’, ‘계단’, ‘혼자 먹는 저녁’처럼 이름보다 키워드가 먼저 보입니다.</dd></div>
             <div><dt>한 편이면 충분합니다</dt><dd>첫 큐레이션은 항목 다섯 개 정도면 됩니다. 사진과 편집은 함께 만듭니다.</dd></div>
-            ${SITE.creatorShare ? `<div><dt>판매액의 ${SITE.creatorShare}%를 드립니다</dt><dd>낱편 판매와 구독 모두 같습니다.</dd></div>` : ''}
+            ${SITE.creatorShare ? `<div><dt>판매액의 ${SITE.creatorShare}%를 드립니다</dt><dd>낱편 판매와 구독 모두 같습니다. 결제 수수료는 저희가 부담합니다.</dd></div>` : ''}
           </dl>
         </div>
         <div>
