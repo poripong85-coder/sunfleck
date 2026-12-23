@@ -5,7 +5,7 @@
 
 const SITE = {
   contactEmail: 'hello@example.com', // 제안을 받을 메일. 공개 전에 꼭 바꿔 주세요.
-  creatorShare: null,                // 큐레이터 몫(%). 예: 80 으로 정하면 제안 페이지에 표시됩니다.
+  creatorShare: 80,                  // 큐레이터 몫(%). 제안 페이지에 표시됩니다. null 이면 숨깁니다.
 };
 
 const KINDS = ['여행', '음악', '음식', '생활'];
