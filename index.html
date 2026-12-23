@@ -3,37 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ddd6ca">
   <title>SUNFLECK</title>
-  <meta name="claude:search" content="도자기 조명만 파는 온라인 숍 SUNFLECK의 홈페이지입니다. 베이지 종이 위 크림색 컵 모양 램프 옆 스위치를 누르면 노란 빛이 켜지고, 왼쪽 위 세 줄 메뉴로 제품 목록과 장바구니를 볼 수 있습니다. 오린 종이 느낌의 미니멀한 쇼핑몰입니다.">
-  <meta name="description" content="직접 빚은 도자기 조명과 엄선한 조명 브랜드를 소개하는 조명 전문 숍">
+  <meta name="claude:search" content="개인이 짠 여행 코스, 음악, 음식, 생활 큐레이션을 사고파는 서비스 SUNFLECK의 웹사이트입니다. 취향 키워드로 사람을 찾고, 큐레이션 한 편을 사거나 그 사람을 구독해 보관함에서 읽습니다. 햇살이 비친 정물 사진과 넓은 색면으로 된 화면이고, 매일 한 편을 전체 공개하는 콘텐츠 마켓입니다.">
+  <meta name="description" content="한 사람의 취향을 한 편씩 삽니다. 여행 코스, 음악, 음식, 생활 큐레이션.">
   <meta property="og:title" content="SUNFLECK">
-  <meta property="og:description" content="직접 빚은 도자기 조명과 엄선한 조명 브랜드를 소개하는 조명 전문 숍">
+  <meta property="og:description" content="한 사람의 취향을 한 편씩 삽니다.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ddd6ca'/%3E%3Cellipse cx='32' cy='20' rx='18' ry='14' fill='%23ffd766' opacity='.7'/%3E%3Cpath d='M13 22c2 10 7 15 9 21 1 6-2 11-3 15h26c-1-4-4-9-3-15 2-6 7-11 9-21-12-2-26-2-38 0z' fill='%23f8f3eb'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ef8160'/%3E%3Cellipse cx='32' cy='32' rx='11' ry='22' fill='%23fff' transform='rotate(38 32 32)'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-  <button class="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer">
-    <span></span><span></span><span></span>
-  </button>
-
-  <div class="backdrop" data-close></div>
-  <nav id="drawer" class="drawer" aria-label="제품" inert>
-    <button class="close-btn" type="button" aria-label="메뉴 닫기" data-close></button>
-    <div id="drawer-list" class="drawer-list"></div>
-    <div class="drawer-foot">
-      <a href="#/">처음으로</a>
-      <a href="#/cart">장바구니 <span data-cart-count>0</span></a>
-    </div>
-  </nav>
+  <a class="skip" href="#app">본문으로 건너뛰기</a>
+  <header class="top">
+    <a class="logo" href="#home">SUNFLECK</a>
+    <nav aria-label="주 메뉴">
+      <a href="#people">사람</a>
+      <a href="#browse">큐레이션</a>
+      <a href="#library">보관함<span id="count"></span></a>
+    </nav>
+  </header>
 
   <main id="app" tabindex="-1"></main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer class="foot">
+    <a class="logo" href="#home">SUNFLECK</a>
+    <p>나뭇잎 사이로 떨어진 햇살 조각을 sunfleck이라고 부릅니다.</p>
+    <a href="#join">큐레이터 제안</a>
+    <p class="note">지금 보이는 사람, 글, 가격은 서비스를 설명하기 위한 예시입니다.</p>
+  </footer>
+
+  <dialog id="buy" aria-labelledby="buy-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js"></script>
   <script src="assets/app.js"></script>
