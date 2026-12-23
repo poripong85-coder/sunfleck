@@ -33,12 +33,12 @@ const PEOPLE = [
 ];
 
 /*
- * image: images/ 폴더의 파일 이름(확장자 제외). 실제 사진은 세로 4:5 비율로 넣으세요.
- * field: 사진 옆 색면, ink: 그 위 글자색
+ * image: images/ 폴더의 파일 이름(확장자 제외). 세로 4:5, 배경이 투명한 그림입니다.
+ * field: 그림 뒤에 까는 옅은 종이 색
  * open: 구입 전에 보여 줄 항목 수
  */
 const PIECES = [
-  { id: 'gyeongju-ridge', by: 'seohae', kind: '여행', image: 'ridge', field: '#c9b36a', ink: '#1d1a0c', price: 12000, open: 2,
+  { id: 'gyeongju-ridge', by: 'seohae', kind: '여행', image: 'ridge', field: '#e6efcf', price: 12000, open: 2,
     title: '경주, 능선만 보고 걷는 하루', unit: '여섯 곳', when: '생각을 줄이고 싶을 때',
     intro: '경주에서는 유적을 보지 않아도 됩니다. 무덤은 언덕이고, 언덕은 선입니다. 선을 따라 하루를 걷도록 순서를 짰습니다. 입장료가 드는 곳은 한 군데뿐이고, 전부 평지라 낡은 운동화로 충분합니다.',
     items: [
@@ -49,7 +49,7 @@ const PIECES = [
       ['해 지기 전', '오릉', '관광객이 가장 적은 능입니다. 해가 낮아지면 봉분마다 그림자가 반쪽씩 생깁니다. 하루 중 능선이 가장 또렷한 시간이라 일부러 마지막에 두었습니다.'],
       ['저녁', '교촌마을에서 남천 건너기', '월정교 말고 옆의 징검다리로 건넙니다. 물에 비친 불빛보다 뒤쪽 어두운 산의 윤곽을 보면서 끝냅니다.'],
     ] },
-  { id: 'four-am-piano', by: 'doyun', kind: '음악', image: 'vinyl', field: '#04203d', ink: '#eef3f7', price: 5900, open: 2,
+  { id: 'four-am-piano', by: 'doyun', kind: '음악', image: 'vinyl', field: '#dfe6f5', price: 5900, open: 2,
     title: '새벽 네 시의 피아노', unit: '여덟 곡', when: '다시 잠들기를 포기했을 때',
     intro: '피아노 소리가 아니라 피아노가 놓인 방의 소리를 고른 목록입니다. 음량은 냉장고 소리보다 조금 크게. 순서대로 들으면 끝날 때쯤 창밖 색이 바뀝니다.',
     items: [
@@ -62,7 +62,7 @@ const PIECES = [
       ['Hania Rani', 'Glass', '반대로 깨어 있기로 했다면 여기서부터 손이 빨라집니다.'],
       ['Keith Jarrett', 'The Köln Concert, Part I', '이십 분이 넘습니다. 커피를 내리고, 창문을 열고, 끝까지 들으면 아침입니다.'],
     ] },
-  { id: 'winter-fruit', by: 'ijae', kind: '음식', image: 'fruit', field: '#d9a890', ink: '#2b140b', price: 4900, open: 1,
+  { id: 'winter-fruit', by: 'ijae', kind: '음식', image: 'fruit', field: '#fbe3c6', price: 4900, open: 1,
     title: '겨울 과일을 먹는 순서', unit: '다섯 가지', when: '저녁을 먹고도 조금 허전한 날',
     intro: '겨울 과일은 사 온 날 다 먹지 않는 것이 요령입니다. 12월에서 2월까지, 무엇을 먼저 먹고 무엇을 기다릴지 적었습니다.',
     items: [
@@ -72,7 +72,7 @@ const PIECES = [
       ['기다린 뒤', '대봉감', '창가에 한 줄로 놓고 만져 보지 않습니다. 색이 투명해지면 꼭지를 떼고 숟가락으로 먹습니다.'],
       ['겨울 끝', '한라봉', '마지막 하나는 껍질을 버리지 말고 뜨거운 물에 띄웁니다. 그 향까지가 겨울입니다.'],
     ] },
-  { id: 'seoul-stairs', by: 'yunjae', kind: '여행', image: 'stairs', field: '#ef8160', ink: '#2a0d04', price: 9900, open: 2,
+  { id: 'seoul-stairs', by: 'yunjae', kind: '여행', image: 'stairs', field: '#fbdcd8', price: 9900, open: 2,
     title: '서울, 계단으로만 걷는 오후', unit: '여섯 곳', when: '서울이 지겨워졌을 때',
     intro: '서울은 평지로 다니면 간판이 보이고 계단으로 다니면 지붕이 보입니다. 낙산에서 시작해 남산에서 끝나는 반나절입니다. 물 한 병, 그리고 내려올 때를 위한 좋은 신발.',
     items: [
@@ -83,7 +83,7 @@ const PIECES = [
       ['네 시 반', '해방촌 오거리', '다섯 갈래 중에 가장 좁은 길로 갑니다. 틀려도 결국 남산 쪽으로 나옵니다.'],
       ['해 질 때', '남산도서관 앞 계단', '여기서는 오르지 않고 앉습니다. 오늘 올라온 동네가 순서대로 보입니다.'],
     ] },
-  { id: 'dinner-for-one', by: 'ijae', kind: '음식', image: 'dinner', field: '#17241b', ink: '#eef1ea', price: 6900, open: 1,
+  { id: 'dinner-for-one', by: 'ijae', kind: '음식', image: 'dinner', field: '#e2ecfb', price: 6900, open: 1,
     title: '혼자 차리는 저녁, 일주일', unit: '일곱 끼', when: '배달 앱을 세 번째 열었다 닫았을 때',
     intro: '일곱 번의 저녁이고, 가장 오래 걸리는 것이 삼십 분입니다. 장은 한 번만 봅니다. 조건은 하나, 화면을 보지 않고 먹기.',
     items: [
@@ -95,7 +95,7 @@ const PIECES = [
       ['토요일', '국수', '삶은 뒤 찬물에 세 번 헹굽니다. 고명은 김치 하나만. 낮술의 핑계가 됩니다.'],
       ['일요일', '남은 것으로 만든 볶음밥', '냉장고를 비우는 날. 밥을 먼저 볶고 나머지를 넣습니다. 그리고 쌀을 씻어 둡니다.'],
     ] },
-  { id: 'loud-albums', by: 'doyun', kind: '음악', image: 'speaker', field: '#a5331b', ink: '#fff3ee', price: 5900, open: 1,
+  { id: 'loud-albums', by: 'doyun', kind: '음악', image: 'speaker', field: '#f3e1cd', price: 5900, open: 1,
     title: '집에 아무도 없을 때 크게 듣는 앨범', unit: '여섯 장', when: '오늘 집에 혼자라는 걸 알았을 때',
     intro: '이어폰으로는 반만 들리는 앨범들입니다. 소파를 스피커 쪽으로 조금 돌려놓고, 첫 곡부터 건너뛰지 않고 듣습니다.',
     items: [
@@ -106,7 +106,7 @@ const PIECES = [
       ['Fleetwood Mac', 'Rumours', '설거지를 하면서 따라 부르는 시간. 볼륨은 물소리보다 크게.'],
       ['Radiohead', 'In Rainbows', '해가 진 뒤에. 마지막 곡이 끝나도 바로 일어나지 않습니다.'],
     ] },
-  { id: 'off-season-sea', by: 'seohae', kind: '여행', image: 'sea', field: '#315a70', ink: '#f3f7f8', price: 12000, open: 2,
+  { id: 'off-season-sea', by: 'seohae', kind: '여행', image: 'sea', field: '#dcebf8', price: 12000, open: 2,
     title: '비수기의 동해, 하룻밤', unit: '여섯 곳', when: '바다 말고 아무것도 필요 없을 때',
     intro: '겨울의 묵호는 조용합니다. 기차에서 내려 걸어서 닿는 바다만 골랐습니다. 할 일이 없는 것이 이 코스의 할 일입니다.',
     items: [
@@ -117,7 +117,7 @@ const PIECES = [
       ['다음 날 새벽', '어달해변', '알람은 해 뜨기 삼십 분 전. 해가 뜨는 순간보다 그 전의 회색이 더 깁니다.'],
       ['다음 날 오전', '한섬해변', '돌아가는 길에 들르는 작은 해변입니다. 여기서는 사진을 찍지 않는 것으로 정해 두었습니다.'],
     ] },
-  { id: 'hot-water', by: 'suan', kind: '생활', image: 'tea', field: '#b9b6a4', ink: '#1d1c15', price: 4900, open: 1,
+  { id: 'hot-water', by: 'suan', kind: '생활', image: 'tea', field: '#dcecdc', price: 4900, open: 1,
     title: '차를 모르는 사람을 위한 뜨거운 물', unit: '다섯 잔', when: '커피를 한 잔 줄이고 싶을 때',
     intro: '도구는 주전자와 잔 하나면 됩니다. 온도계도 필요 없습니다. 아침부터 밤까지 다섯 잔을, 끓인 물이 식는 순서로 놓았습니다.',
     items: [
@@ -127,7 +127,7 @@ const PIECES = [
       ['네 시', '우롱차', '잎이 펴지는 걸 봅니다. 같은 잎으로 세 번 우리고, 두 번째가 가장 좋습니다.'],
       ['자기 전', '보리차', '카페인이 없는 마지막 잔. 주전자에 남은 것은 내일 아침 찬물로 마십니다.'],
     ] },
-  { id: 'read-twice', by: 'gaon', kind: '생활', image: 'books', field: '#c9b14e', ink: '#1f1a05', price: 4900, open: 1,
+  { id: 'read-twice', by: 'gaon', kind: '생활', image: 'books', field: '#fbeabb', price: 4900, open: 1,
     title: '두 번째가 더 좋은 책', unit: '여섯 권', when: '새 책이 손에 잡히지 않을 때',
     intro: '이미 책장에 있을지도 모르는 여섯 권입니다. 처음 읽을 때 놓치는 것과, 다시 읽을 때 어디서부터 펴야 하는지를 적었습니다.',
     items: [

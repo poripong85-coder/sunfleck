@@ -23,10 +23,10 @@
   const has = p => store.owned.includes(p.id) || store.subs.includes(p.by);
   const canRead = p => has(p) || p === todays();
 
-  const colors = p => `style="--field:${p.field};--fink:${p.ink}"`;
+  const colors = p => `style="--field:${p.field}"`;
   const card = p => `
     <a class="card" href="#${p.id}">
-      <div class="pic"><img src="${src(p.image)}" alt="" loading="lazy" width="1080" height="1350"></div>
+      <div class="pic" ${colors(p)}><img src="${src(p.image)}" alt="" loading="lazy" width="1080" height="1350"></div>
       <h3>${p.title}</h3>
       <p><b>${person(p.by).name}</b> · ${p.kind}, ${p.unit}</p>
       <p>${has(p) ? '보관함에 있음' : p === todays() ? '오늘 전체 공개' : won(p.price)}</p>
@@ -72,8 +72,9 @@
       </section>
 
       <section class="call">
-        <h2>한 가지를 오래 좋아했다면,<br>그것도 팔 수 있습니다</h2>
-        <a class="btn" href="#join">큐레이터 제안 보기</a>
+        <img src="${src('garden')}" alt="">
+        <div><h2>한 가지를 오래 좋아했다면,<br>그것도 팔 수 있습니다</h2>
+        <a class="btn" href="#join">큐레이터 제안 보기</a></div>
       </section>`;
   }
 
@@ -153,7 +154,7 @@
           <dl>
             <div><dt>제품을 팔지 않습니다</dt><dd>협찬도 공동구매도 없습니다. 직접 짠 코스, 목록, 순서가 상품입니다.</dd></div>
             <div><dt>키워드 하나로 시작합니다</dt><dd>‘비수기’, ‘계단’, ‘혼자 먹는 저녁’처럼 이름보다 키워드가 먼저 보입니다.</dd></div>
-            <div><dt>한 편이면 충분합니다</dt><dd>첫 큐레이션은 항목 다섯 개 정도면 됩니다. 사진과 편집은 함께 만듭니다.</dd></div>
+            <div><dt>한 편이면 충분합니다</dt><dd>첫 큐레이션은 항목 다섯 개 정도면 됩니다. 그림과 편집은 함께 만듭니다.</dd></div>
             ${SITE.creatorShare ? `<div><dt>판매액의 ${SITE.creatorShare}%를 드립니다</dt><dd>낱편 판매와 구독 모두 같습니다. 결제 수수료는 저희가 부담합니다.</dd></div>` : ''}
           </dl>
         </div>
