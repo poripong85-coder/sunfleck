@@ -102,17 +102,6 @@
     return p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : lampSVG(p.shape || p.category);
   }
 
-  // 벽 스위치 (토글 레버)
-  function switchSVG() {
-    const n = ++svgSeq;
-    return `<svg viewBox="0 0 60 92" aria-hidden="true" focusable="false">${defs(n)}
-      <g filter="url(#cut${n})"><rect x="5" y="4" width="50" height="84" rx="12" fill="#f8f3eb"/></g>
-      <circle class="led" cx="30" cy="12.5" r="2.4"/>
-      <rect x="21" y="20" width="18" height="56" rx="9" fill="#e6ddcf"/>
-      <g class="knob"><circle cx="30" cy="62" r="10.5" fill="#fbf8f2" filter="url(#cut${n})"/></g>
-    </svg>`;
-  }
-
   /* ---------- cart ---------- */
   let memCart = null; // 저장소를 못 쓰는 환경에서는 메모리에 보관
   const cart = {
@@ -143,7 +132,7 @@
   const drawer = document.getElementById('drawer');
 
   function renderDrawer() {
-    document.getElementById('drawer-list').innerHTML = BRANDS.map((b) => {
+    document.getElementById('drawer-list').innerHTML = `<a class="d-try" href="#/try">우리 집에 놓아보기<span>내 방 사진에 조명을 놓아 봐요</span></a>` + BRANDS.map((b) => {
       const list = PRODUCTS.filter((p) => p.brand === b.id);
       if (!list.length) return '';
       return `<section>
@@ -210,68 +199,358 @@
     </div>`;
   }
 
-  /* ---------- 첫 화면: 글 없이, 여러 조명이 와글와글 ---------- */
-  // 장면 좌표 1200×800, 바닥선 y=650. 조명 그림의 원래 좌표(가운데 x=100)를 옮겨 놓는다.
-  // [모양, 가운데 x, 기준 y, 크기]  기준 y: 테이블·플로어는 바닥, 펜던트는 갓 아래, 벽등은 위쪽
-  const FLOOR = 650;
-  const CROWD = [
-    ['wall', 118, 170, .78], ['wall', 760, 120, .55],
-    ['pendant', 330, 330, .92], ['pendant', 520, 225, .62], ['pendant', 885, 370, .86], ['pendant', 1015, 205, .52],
-    ['floor', 228, FLOOR, 1.5], ['floor', 1085, FLOOR, 1.22],
-    ['moonjar', 400, FLOOR, .95], ['cup', 960, FLOOR, .8], ['moonjar', 868, FLOOR, .56],
-    ['cup', 600, FLOOR, 1.25, 'main'], ['cup', 492, FLOOR, .5], ['moonjar', 1000, FLOOR, .36],
-  ];
-  const BASE = { cup: 272, table: 272, floor: 282, moonjar: 260 };
-  const lampsOn = new Set();
-
-  function crowdItem([shape, cx, y, k, main], i) {
-    const n = ++svgSeq;
-    const ty = shape === 'pendant' ? y - 184 * k : shape === 'wall' ? y - 96 * k : y - BASE[shape] * k;
-    const cord = shape === 'pendant' ? `<path d="M${cx},-2000 V${ty}" stroke="#f8f3eb" stroke-width="${2.4 * k}"/>` : '';
-    const art = main ? cupLamp(n, true) : SHAPES[shape](n);
-    return `${cord}<g class="item${lampsOn.has(i) ? ' on' : ''}" data-i="${i}" style="--d:${(i * 83) % 700}ms"
-      transform="translate(${cx - 100 * k} ${ty}) scale(${k})">${defs(n)}${art}</g>`;
-  }
+  /* ---------- 첫 화면: 타일 위 실제 도자기 스탠드 + 줄 스위치 ---------- */
+  let lit = false;
 
   function pageHome() {
-    return `<section class="scene">
+    return `<section class="home">
         <h1 class="sr-only">${esc(SHOP.name)}</h1>
-        <div class="halo" aria-hidden="true"></div>
-        <div class="stage">
-          <svg class="crowd" viewBox="0 0 1200 800" aria-hidden="true" focusable="false">${CROWD.map(crowdItem).join('')}</svg>
-          <button class="switch" type="button" aria-pressed="false" aria-label="조명 모두 켜기">${switchSVG()}</button>
+        <div class="room-light" aria-hidden="true"></div>
+        <div class="lampbox">
+          <div class="dome-light" aria-hidden="true"></div>
+          <img class="real-lamp" src="images/lamp-white.png" alt="흰 도자기 스탠드 조명" width="251" height="376">
+          <svg class="cord" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M80,146 C100,152 118,150 140,148 L172,147 C230,146 320,150 900,149" fill="none" stroke="#fbfaf6" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <button class="cord-switch" type="button" aria-pressed="false" aria-label="조명 켜기"><span class="rocker"></span></button>
         </div>
+        <a class="try-cta" href="#/try">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 17h5M10.5 14.5h3l.8-4.5h-4.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7.5v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          우리 집에 조명 놓아보기
+        </a>
       </section>`;
   }
 
-  function syncLights() {
-    const all = lampsOn.size === CROWD.length;
-    document.querySelectorAll('.crowd .item').forEach((g) => g.classList.toggle('on', lampsOn.has(+g.dataset.i)));
-    document.body.classList.toggle('lit', lampsOn.size > 0);
-    const scene = document.querySelector('.scene');
-    if (scene) scene.style.setProperty('--lit', (lampsOn.size / CROWD.length).toFixed(2));
-    const sw = document.querySelector('.switch');
+  function setLit(on) {
+    lit = on;
+    document.body.classList.toggle('lit', on);
+    const sw = document.querySelector('.cord-switch');
     if (sw) {
-      sw.setAttribute('aria-pressed', String(all));
-      sw.setAttribute('aria-label', all ? '조명 모두 끄기' : '조명 모두 켜기');
+      sw.setAttribute('aria-pressed', String(on));
+      sw.setAttribute('aria-label', on ? '조명 끄기' : '조명 켜기');
     }
   }
 
   function bindHome() {
-    document.querySelector('.switch').addEventListener('click', () => {
-      const turnOn = lampsOn.size < CROWD.length;
-      CROWD.forEach((_, i) => (turnOn ? lampsOn.add(i) : lampsOn.delete(i)));
-      syncLights();
+    document.querySelector('.cord-switch').addEventListener('click', () => setLit(!lit));
+    document.querySelector('.real-lamp').addEventListener('click', () => setLit(!lit));
+    setLit(lit);
+  }
+
+  /* ---------- 우리 집에 놓아보기: 방 사진 위에 조명을 놓아 보는 화면 ---------- */
+  // 조명 그림을 <img>와 저장용 캔버스에서 쓸 수 있게 SVG 파일 주소로 만든다
+  function lampImageURL(shape, on) {
+    const css = on ? '.warm{opacity:.6}' : '.glow,.warm,.rim{opacity:0}';
+    const svg = lampSVG(shape).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+      .replace('<defs>', `<style>${css}</style><defs>`);
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  // 빛이 나오는 자리(조명 상자 안 비율)와 처음 놓일 크기·위치
+  const LIGHT = {
+    cup: { lx: .5, ly: .33, h: .3, y: .62 }, table: { lx: .5, ly: .33, h: .3, y: .62 },
+    pendant: { lx: .5, ly: .6, h: .28, y: .26 }, wall: { lx: .5, ly: .42, h: .24, y: .36 },
+    floor: { lx: .5, ly: .22, h: .55, y: .55 }, moonjar: { lx: .5, ly: .55, h: .28, y: .64 },
+  };
+  let tryCatalog = null;
+  function catalog() {
+    if (tryCatalog) return tryCatalog;
+    tryCatalog = [{
+      id: 'white-vase', name: '흰 도자기 스탠드', aspect: 251 / 376, off: 'images/lamp-white.png', on: 'images/lamp-white.png',
+      photo: true, lx: .5, ly: .05, h: .32, y: .62,
+    }].concat(PRODUCTS.map((p) => {
+      const shape = p.shape || p.category;
+      const L = LIGHT[shape] || LIGHT.cup;
+      return { id: p.id, product: p.id, name: p.name, aspect: 260 / 310, off: lampImageURL(shape, false), on: lampImageURL(shape, true), ...L };
+    }));
+    return tryCatalog;
+  }
+
+  const tryState = { photo: null, natural: null, items: [], sel: -1, on: true, dim: .45, seq: 0 };
+
+  const SAMPLE_ROOM = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200">
+    <defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7dcc7"/><stop offset="1" stop-color="#dccfb6"/></linearGradient>
+    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98d63"/><stop offset="1" stop-color="#9c7350"/></linearGradient></defs>
+    <rect width="1600" height="1200" fill="url(#w)"/>
+    <rect x="1020" y="170" width="380" height="470" rx="6" fill="#cfe0e4"/><rect x="1020" y="170" width="380" height="470" rx="6" fill="none" stroke="#f4efe6" stroke-width="22"/><path d="M1210 170V640M1020 405H1400" stroke="#f4efe6" stroke-width="12"/>
+    <rect y="880" width="1600" height="320" fill="url(#f)"/>
+    ${Array.from({ length: 9 }, (_, i) => `<path d="M${i * 200 - 60} 1200 L${i * 200 + 40} 880" stroke="#8d6646" stroke-width="3" opacity=".35"/>`).join('')}
+    <rect x="300" y="700" width="560" height="40" rx="8" fill="#7a5a40"/><rect x="330" y="740" width="500" height="150" fill="#6a4d36"/>
+    <rect x="1080" y="760" width="360" height="160" rx="70" fill="#2f3b37"/><rect x="1060" y="700" width="400" height="110" rx="55" fill="#3a4843"/>
+  </svg>`);
+
+  function pageTry() {
+    const list = catalog();
+    return `<div class="try">
+      <h1 class="page-title">우리 집에 놓아보기</h1>
+      <p class="muted try-lead">방 사진을 올리고 조명을 골라, 놓고 싶은 자리로 끌어다 놓아 보세요. 사진은 이 기기 안에서만 쓰이고 어디에도 올라가지 않아요.</p>
+      <div class="try-grid">
+        <div>
+          <div id="stage" class="try-stage">
+            <div class="drop" id="drop">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="20" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 34l10-9 7 6 6-5 9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <p><strong>방 사진을 올려 주세요</strong><br><span class="muted">여기로 끌어다 놓아도 돼요</span></p>
+              <div class="btn-row">
+                <label class="btn" for="photo-in">사진 고르기</label>
+                <button class="btn ghost" type="button" id="sample">예시 방으로 해보기</button>
+              </div>
+            </div>
+            <img class="room" id="room" alt="내가 올린 방 사진" hidden>
+            <div class="dim" id="dim"></div>
+            <div class="glows" id="glows"></div>
+            <div class="placed" id="placed"></div>
+          </div>
+          <input type="file" id="photo-in" accept="image/*" hidden>
+          <div class="try-bar" id="bar" hidden>
+            <label class="btn ghost small" for="photo-in">사진 바꾸기</label>
+            <button class="chip" type="button" id="light-btn" aria-pressed="${tryState.on}">불 켜기</button>
+            <label class="range">방 밝기 <input type="range" id="dim-in" min="0" max="75" value="${Math.round((1 - tryState.dim) * 100) - 25}" aria-label="방 밝기"></label>
+            <span class="spacer"></span>
+            <button class="btn small" type="button" id="save">이미지로 저장</button>
+          </div>
+        </div>
+        <aside class="try-side">
+          <h2>조명 고르기</h2>
+          <div class="pick-list" id="picks">${list.map((l, i) => `
+            <button class="pick" type="button" data-pick="${i}" aria-label="${esc(l.name)} 놓기">
+              <span class="pick-img"><img src="${l.on}" alt=""></span><span>${esc(l.name)}</span>
+            </button>`).join('')}
+          </div>
+          <div class="sel-tools" id="tools" hidden>
+            <div class="sel-name" id="sel-name"></div>
+            <label class="range">크기 <input type="range" id="size-in" min="5" max="95" aria-label="크기"></label>
+            <div class="btn-row">
+              <button class="chip" type="button" data-act="flip">좌우 뒤집기</button>
+              <button class="chip" type="button" data-act="front">맨 앞으로</button>
+              <button class="chip" type="button" data-act="del">빼기</button>
+            </div>
+            <a class="sel-link" id="sel-link" hidden>이 조명 보러 가기</a>
+          </div>
+          <p class="tip">조명은 끌어서 옮기고, 모서리 점을 당기거나 두 손가락·마우스 휠로 크기를 바꿔요. 키보드로는 방향키로 옮기고 +, − 로 크기, Delete 로 뺄 수 있어요.</p>
+        </aside>
+      </div>
+    </div>`;
+  }
+
+  function bindTry() {
+    const stage = document.getElementById('stage');
+    const room = document.getElementById('room');
+    const placed = document.getElementById('placed');
+    const glows = document.getElementById('glows');
+    const input = document.getElementById('photo-in');
+    const list = catalog();
+    const S = tryState;
+
+    function loadPhoto(src) {
+      room.onload = () => {
+        S.photo = src; S.natural = [room.naturalWidth, room.naturalHeight];
+        stage.style.aspectRatio = `${room.naturalWidth} / ${room.naturalHeight}`;
+        stage.classList.add('has-photo'); room.hidden = false;
+        document.getElementById('bar').hidden = false;
+        if (!S.items.length) addLamp(0);
+        render();
+      };
+      room.onerror = () => toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.');
+      room.src = src;
+    }
+    function openFile(file) {
+      if (!file || !/^image\//.test(file.type)) return toast('사진 파일을 골라 주세요');
+      if (S.photo && S.photo.startsWith('blob:')) URL.revokeObjectURL(S.photo);
+      loadPhoto(URL.createObjectURL(file));
+    }
+
+    function addLamp(i) {
+      const l = list[i];
+      const n = S.items.length;
+      S.items.push({ key: ++S.seq, l, x: .5 + [0, .22, -.22, .36, -.36][n % 5], y: l.y, h: l.h, flip: false });
+      S.sel = S.items.length - 1;
+    }
+
+    function render() {
+      stage.style.setProperty('--dim', S.on ? S.dim : 0);
+      stage.classList.toggle('lights-on', S.on);
+      const W = stage.clientWidth, H = stage.clientHeight;
+      placed.innerHTML = S.items.map((it, i) => `
+        <div class="pl${i === S.sel ? ' sel' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(it.l.name)}, 끌어서 옮기기"
+          style="left:${it.x * 100}%;top:${it.y * 100}%;height:${it.h * 100}%;aspect-ratio:${it.l.aspect}">
+          <img src="${S.on ? it.l.on : it.l.off}" alt="" draggable="false" class="${it.l.photo ? 'photo' : ''}" style="${it.flip ? 'transform:scaleX(-1)' : ''}">
+          <span class="rh" data-rh aria-hidden="true"></span>
+        </div>`).join('');
+      glows.innerHTML = S.on ? S.items.map((it) => {
+        const hpx = it.h * H, wpx = hpx * it.l.aspect;
+        const cx = it.x * W + (it.l.lx - .5) * wpx * (it.flip ? -1 : 1);
+        const cy = it.y * H + (it.l.ly - .5) * hpx;
+        const r = hpx * 1.5;
+        return `<span class="g" style="left:${cx}px;top:${cy}px;width:${r * 2}px;height:${r * 2}px"></span>
+          ${it.l.photo ? `<span class="g-dome" style="left:${cx}px;top:${cy}px;width:${wpx * 1.9}px;height:${hpx * .95}px"></span>` : ''}`;
+      }).join('') : '';
+      const t = document.getElementById('tools');
+      const it = S.items[S.sel];
+      t.hidden = !it;
+      if (it) {
+        document.getElementById('sel-name').textContent = it.l.name;
+        document.getElementById('size-in').value = Math.round(it.h * 100);
+        const a = document.getElementById('sel-link');
+        a.hidden = !it.l.product;
+        if (it.l.product) a.href = `#/product/${it.l.product}`;
+      }
+      document.getElementById('light-btn').setAttribute('aria-pressed', String(S.on));
+      document.getElementById('light-btn').textContent = S.on ? '불 끄기' : '불 켜기';
+    }
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    function focusSel() { const el = placed.querySelector('.pl.sel'); if (el) el.focus({ preventScroll: true }); }
+
+    // 끌어서 옮기기 · 모서리로 크기 · 두 손가락으로 크기
+    const pointers = new Map();
+    let drag = null;
+    placed.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.pl');
+      if (!el) return;
+      e.preventDefault();
+      const i = +el.dataset.i;
+      if (S.sel !== i) { S.sel = i; render(); }
+      const it = S.items[i];
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      placed.setPointerCapture(e.pointerId);
+      const r = stage.getBoundingClientRect();
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        drag = { mode: 'pinch', it, d0: Math.hypot(a[0] - b[0], a[1] - b[1]), h0: it.h };
+      } else if (e.target.closest('[data-rh]')) {
+        const cx = r.left + it.x * r.width, cy = r.top + it.y * r.height;
+        drag = { mode: 'size', it, cx, cy, d0: Math.hypot(e.clientX - cx, e.clientY - cy), h0: it.h };
+      } else {
+        drag = { mode: 'move', it, sx: e.clientX, sy: e.clientY, x0: it.x, y0: it.y, r };
+      }
     });
-    // 조명 하나를 누르면 그 조명만 켜고 끈다
-    document.querySelector('.crowd').addEventListener('click', (e) => {
-      const g = e.target.closest('.item');
-      if (!g) return;
-      const i = +g.dataset.i;
-      lampsOn.has(i) ? lampsOn.delete(i) : lampsOn.add(i);
-      syncLights();
+    placed.addEventListener('pointermove', (e) => {
+      if (!drag || !pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      const it = drag.it;
+      if (drag.mode === 'pinch' && pointers.size >= 2) {
+        const [a, b] = [...pointers.values()];
+        it.h = clamp(drag.h0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (drag.d0 || 1), .05, .95);
+      } else if (drag.mode === 'size') {
+        it.h = clamp(drag.h0 * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / (drag.d0 || 1), .05, .95);
+      } else if (drag.mode === 'move') {
+        it.x = clamp(drag.x0 + (e.clientX - drag.sx) / drag.r.width, 0, 1);
+        it.y = clamp(drag.y0 + (e.clientY - drag.sy) / drag.r.height, 0, 1);
+      }
+      render();
     });
-    syncLights();
+    const end = (e) => { pointers.delete(e.pointerId); if (!pointers.size) { drag = null; focusSel(); } };
+    placed.addEventListener('pointerup', end);
+    placed.addEventListener('pointercancel', end);
+    placed.addEventListener('wheel', (e) => {
+      const el = e.target.closest('.pl');
+      if (!el) return;
+      e.preventDefault();
+      const it = S.items[+el.dataset.i];
+      S.sel = +el.dataset.i;
+      it.h = clamp(it.h * (e.deltaY < 0 ? 1.06 : 1 / 1.06), .05, .95);
+      render();
+    }, { passive: false });
+    stage.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('.pl') && S.sel !== -1 && stage.classList.contains('has-photo')) { S.sel = -1; render(); }
+    });
+    placed.addEventListener('keydown', (e) => {
+      const it = S.items[S.sel];
+      if (!it) return;
+      const step = e.shiftKey ? .05 : .01;
+      const k = e.key;
+      if (k === 'ArrowLeft') it.x = clamp(it.x - step, 0, 1);
+      else if (k === 'ArrowRight') it.x = clamp(it.x + step, 0, 1);
+      else if (k === 'ArrowUp') it.y = clamp(it.y - step, 0, 1);
+      else if (k === 'ArrowDown') it.y = clamp(it.y + step, 0, 1);
+      else if (k === '+' || k === '=') it.h = clamp(it.h * 1.06, .05, .95);
+      else if (k === '-' || k === '_') it.h = clamp(it.h / 1.06, .05, .95);
+      else if (k === 'Delete' || k === 'Backspace') { S.items.splice(S.sel, 1); S.sel = S.items.length - 1; }
+      else return;
+      e.preventDefault(); render(); focusSel();
+    });
+    placed.addEventListener('focusin', (e) => {
+      const el = e.target.closest('.pl');
+      if (el && +el.dataset.i !== S.sel) { S.sel = +el.dataset.i; render(); focusSel(); }
+    });
+
+    document.getElementById('picks').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]');
+      if (!b) return;
+      if (!S.photo) return toast('먼저 방 사진을 올려 주세요');
+      addLamp(+b.dataset.pick); render(); focusSel();
+    });
+    document.getElementById('tools').addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      const it = S.items[S.sel];
+      if (!act || !it) return;
+      if (act === 'flip') it.flip = !it.flip;
+      if (act === 'front') { S.items.splice(S.sel, 1); S.items.push(it); S.sel = S.items.length - 1; }
+      if (act === 'del') { S.items.splice(S.sel, 1); S.sel = S.items.length - 1; }
+      render();
+    });
+    document.getElementById('size-in').addEventListener('input', (e) => {
+      const it = S.items[S.sel]; if (it) { it.h = e.target.value / 100; render(); }
+    });
+    document.getElementById('light-btn').addEventListener('click', () => { S.on = !S.on; render(); });
+    document.getElementById('dim-in').addEventListener('input', (e) => { S.dim = 1 - (+e.target.value + 25) / 100; render(); });
+    document.getElementById('sample').addEventListener('click', () => loadPhoto(SAMPLE_ROOM));
+    input.addEventListener('change', () => { openFile(input.files[0]); input.value = ''; });
+    stage.addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('over'); });
+    stage.addEventListener('dragleave', () => stage.classList.remove('over'));
+    stage.addEventListener('drop', (e) => { e.preventDefault(); stage.classList.remove('over'); openFile(e.dataTransfer.files[0]); });
+    document.getElementById('save').addEventListener('click', () => saveImage().catch(() =>
+      toast('이 화면에서는 저장할 수 없어요. 화면을 캡처해 주세요.')));
+    new ResizeObserver(() => { if (S.photo) render(); }).observe(stage);
+
+    if (S.photo) loadPhoto(S.photo);
+  }
+
+  const loadImg = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+
+  // 보이는 그대로 한 장의 이미지로 합쳐 저장
+  async function saveImage() {
+    const S = tryState;
+    const [nw, nh] = S.natural;
+    const k = Math.min(1, 2400 / Math.max(nw, nh));
+    const W = Math.round(nw * k), H = Math.round(nh * k);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.drawImage(await loadImg(S.photo), 0, 0, W, H);
+    if (S.on) {
+      g.fillStyle = `rgba(22,14,6,${S.dim})`; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'screen';
+      for (const it of S.items) {
+        const hpx = it.h * H, wpx = hpx * it.l.aspect;
+        const cx = it.x * W + (it.l.lx - .5) * wpx * (it.flip ? -1 : 1), cy = it.y * H + (it.l.ly - .5) * hpx;
+        const r = hpx * 1.5;
+        const rg = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+        rg.addColorStop(0, 'rgba(255,214,140,.75)'); rg.addColorStop(.35, 'rgba(255,190,110,.3)'); rg.addColorStop(1, 'rgba(255,180,100,0)');
+        g.fillStyle = rg; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+        if (it.l.photo) {
+          g.save(); g.beginPath(); g.rect(cx - wpx, cy - hpx, wpx * 2, hpx); g.clip();
+          g.translate(cx, cy); g.scale(1, .5);
+          const d = g.createRadialGradient(0, 0, 0, 0, 0, wpx * .95);
+          d.addColorStop(0, 'rgba(255,250,230,.95)'); d.addColorStop(.4, 'rgba(255,226,160,.6)'); d.addColorStop(1, 'rgba(255,210,130,0)');
+          g.fillStyle = d; g.fillRect(-wpx, -wpx * 2, wpx * 2, wpx * 2);
+          g.restore();
+        }
+      }
+      g.globalCompositeOperation = 'source-over';
+    }
+    for (const it of S.items) {
+      const im = await loadImg(S.on ? it.l.on : it.l.off);
+      const hpx = it.h * H, wpx = hpx * it.l.aspect;
+      g.save(); g.translate(it.x * W, it.y * H); if (it.flip) g.scale(-1, 1);
+      if (it.l.photo && !S.on) g.filter = 'brightness(.93) saturate(.75)';
+      g.drawImage(im, -wpx / 2, -hpx / 2, wpx, hpx); g.restore();
+    }
+    const blob = await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no()), 'image/jpeg', .92));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'sunfleck-my-room.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('이미지를 저장했어요');
   }
 
   const filterState = { brand: 'all', cat: 'all', handmade: false, sort: 'new' };
@@ -519,6 +798,7 @@
       case 'product': html = pageProduct(parts[1]); after = () => productOf(parts[1]) && bindProduct(parts[1]); title = productOf(parts[1])?.name || title; break;
       case 'cart': html = pageCart(); after = bindCart; title = '장바구니'; break;
       case 'about': html = pageAbout(); title = '소개'; break;
+      case 'try': html = pageTry(); after = bindTry; title = '우리 집에 놓아보기'; break;
       default: html = pageNotFound();
     }
     const home = parts[0] === undefined;
