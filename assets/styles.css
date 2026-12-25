@@ -262,6 +262,9 @@ select { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; 
 .partner-cta p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
 .prose { max-width: 640px; }
 .prose h2 { font-size: 17px; margin: 36px 0 6px; }
+.story .page-title { line-height: 1.45; }
+.story p { line-height: 1.9; }
+.story blockquote { margin: 44px 0 8px; padding: 0; border: 0; font-size: 19px; line-height: 1.7; color: var(--ink); text-align: center; }
 
 .foot {
   max-width: 1080px; margin: 0 auto; padding: 28px 24px 40px;
