@@ -202,28 +202,19 @@
   /* ---------- 첫 화면: 타일 위 실제 도자기 스탠드 + 줄 스위치 ---------- */
   let lit = false;
 
-  // 사진(1080×980) 속 스탠드와 줄 스위치 자리
   function pageHome() {
     return `<section class="home">
         <h1 class="sr-only">${esc(SHOP.name)}</h1>
-        <svg class="home-photo" viewBox="0 0 1080 980" preserveAspectRatio="xMidYMax slice" role="img" aria-label="타일 조리대 위의 흰 도자기 스탠드 조명">
-          <defs>
-            <radialGradient id="kill" cx="555" cy="330" r="380" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#1a1108" stop-opacity=".5"/>
-              <stop offset=".6" stop-color="#1a1108" stop-opacity=".3"/>
-              <stop offset="1" stop-color="#1a1108" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <image href="images/home-lamp.jpg" width="1080" height="980"/>
-          <g class="off-shade">
-            <rect width="1080" height="980" fill="#140c05" opacity=".56"/>
-            <rect width="1080" height="980" fill="url(#kill)"/>
-          </g>
-          <ellipse class="hint" cx="712" cy="790" rx="62" ry="30"/>
-          <path class="hot" data-toggle d="M432,455 L560,470 L686,438 L640,560 L628,830 L560,850 L470,835 L466,560 Z" fill="transparent"/>
-          <rect class="hot sw" data-toggle x="650" y="755" width="125" height="72" rx="18" fill="transparent"
-            role="button" tabindex="0" aria-pressed="false" aria-label="조명 켜기"/>
-        </svg>
+        <div class="room-light" aria-hidden="true"></div>
+        <div class="lampbox">
+          <div class="dome-light" aria-hidden="true"></div>
+          <span class="contact" aria-hidden="true"></span>
+          <img class="real-lamp" src="images/lamp-white.png" alt="흰 도자기 스탠드 조명" width="251" height="376">
+          <svg class="cord" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M84,147 C104,152 122,151 142,149 L176,148 C240,147 330,150 900,149" fill="none" stroke="#fbfaf6" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <button class="cord-switch" type="button" aria-pressed="false" aria-label="조명 켜기"><span class="rocker"></span></button>
+        </div>
         <a class="try-cta" href="#/try">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 17h5M10.5 14.5h3l.8-4.5h-4.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7.5v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           우리 집에 조명 놓아보기
@@ -234,7 +225,7 @@
   function setLit(on) {
     lit = on;
     document.body.classList.toggle('lit', on);
-    const sw = document.querySelector('.home .sw');
+    const sw = document.querySelector('.cord-switch');
     if (sw) {
       sw.setAttribute('aria-pressed', String(on));
       sw.setAttribute('aria-label', on ? '조명 끄기' : '조명 켜기');
@@ -242,11 +233,8 @@
   }
 
   function bindHome() {
-    const svg = document.querySelector('.home-photo');
-    svg.addEventListener('click', (e) => { if (e.target.closest('[data-toggle]')) setLit(!lit); });
-    svg.addEventListener('keydown', (e) => {
-      if (e.target.classList.contains('sw') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setLit(!lit); }
-    });
+    document.querySelector('.cord-switch').addEventListener('click', () => setLit(!lit));
+    document.querySelector('.real-lamp').addEventListener('click', () => setLit(!lit));
     setLit(lit);
   }
 
@@ -279,7 +267,7 @@
     return tryCatalog;
   }
 
-  const tryState = { photo: null, natural: null, items: [], sel: -1, on: true, dim: .45, seq: 0 };
+  const tryState = { photo: null, natural: null, room: null, items: [], sel: -1, on: true, dim: .45, seq: 0 };
 
   const SAMPLE_ROOM = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200">
     <defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7dcc7"/><stop offset="1" stop-color="#dccfb6"/></linearGradient>
@@ -291,6 +279,59 @@
     <rect x="300" y="700" width="560" height="40" rx="8" fill="#7a5a40"/><rect x="330" y="740" width="500" height="150" fill="#6a4d36"/>
     <rect x="1080" y="760" width="360" height="160" rx="70" fill="#2f3b37"/><rect x="1060" y="700" width="400" height="110" rx="55" fill="#3a4843"/>
   </svg>`);
+
+  // 올린 사진을 작게 줄여 살펴보고, 조명이 자연스럽게 앉을 자리와 사진의 밝기·색감을 찾는다
+  function analyzeRoom(img) {
+    const fallback = { tone: 'none', spots: [.5, .3, .7, .18, .82].map((x) => ({ x, floor: .86 })) };
+    try {
+      const w = 96, h = Math.max(24, Math.round(96 * img.naturalHeight / img.naturalWidth));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h).data;
+      const L = new Float32Array(w * h);
+      let sr = 0, sg = 0, sb = 0;
+      for (let i = 0; i < w * h; i++) {
+        const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2];
+        sr += r; sg += gg; sb += b; L[i] = (.299 * r + .587 * gg + .114 * b) / 255;
+      }
+      const n = w * h, mean = (.299 * sr + .587 * sg + .114 * sb) / n / 255;
+      const warm = (sr - sb) / n / 255; // 노란 기운
+      // 칸마다 아래쪽 절반에서 가로로 이어지는 경계(바닥과 벽, 책상·조리대 윗면)를 찾아 그 위를 앉을 자리로 봄
+      const cols = 16, ya = Math.round(h * .52), yb = Math.round(h * .95);
+      const surf = [];
+      for (let k = 0; k < cols; k++) {
+        const xa = Math.max(1, Math.round(k * w / cols)), xb = Math.min(w - 1, Math.round((k + 1) * w / cols));
+        let bestY = Math.round(h * .86), bestS = 0;
+        for (let y = ya; y < yb; y++) {
+          let e = 0;
+          for (let x = xa; x < xb; x++) e += Math.abs(L[(y + 1) * w + x] - L[(y - 1) * w + x]);
+          const s = e / (xb - xa) * (.75 + .5 * (y / h));
+          if (s > bestS) { bestS = s; bestY = y; }
+        }
+        // 경계 위쪽(조명이 서 있을 자리)이 얼마나 비어 있는지
+        const top = Math.max(0, bestY - Math.round(h * .28));
+        let busy = 0, m = 0;
+        for (let y = top; y < bestY - 1; y++) for (let x = xa; x < xb; x++) {
+          busy += Math.abs(L[y * w + x + 1] - L[y * w + x - 1]) + Math.abs(L[(y + 1) * w + x] - L[(y - 1) * w + x]); m++;
+        }
+        surf.push({ x: (k + .5) / cols, y: bestY / h, edge: bestS, busy: busy / Math.max(1, m) });
+      }
+      // 옆 칸과 높이가 비슷하면 평평한 면으로 봄
+      const spots = surf.map((c, k) => {
+        const nb = [surf[k - 1], surf[k + 1]].filter(Boolean);
+        const flat = nb.filter((o) => Math.abs(o.y - c.y) < .035).length / nb.length;
+        const ok = c.edge > .035 ? 1 : 0;
+        return { x: c.x, floor: Math.min(.93, Math.max(.6, c.y + .01)),
+          score: c.busy * 1.6 - flat * .06 - ok * .05 + Math.abs(c.x - .5) * .05 };
+      }).filter((c) => c.x > .1 && c.x < .9).sort((a, b) => a.score - b.score)
+        .reduce((acc, c) => (acc.every((o) => Math.abs(o.x - c.x) > .15) ? acc.concat(c) : acc), []);
+      // 사진이 어두우면 조명도 어둡게, 노르스름하면 조명도 따뜻하게
+      const br = Math.max(.62, Math.min(1.04, .5 + mean * .95));
+      const sp = Math.max(0, Math.min(.35, warm * 1.6));
+      return { tone: `brightness(${br.toFixed(3)}) sepia(${sp.toFixed(3)})`, spots: spots.length ? spots : fallback.spots };
+    } catch (e) { return fallback; }
+  }
 
   function pageTry() {
     const list = catalog();
@@ -333,6 +374,7 @@
             <div class="sel-name" id="sel-name"></div>
             <label class="range">크기 <input type="range" id="size-in" min="5" max="95" aria-label="크기"></label>
             <div class="btn-row">
+              <button class="chip" type="button" data-act="auto">다른 자리 추천</button>
               <button class="chip" type="button" data-act="flip">좌우 뒤집기</button>
               <button class="chip" type="button" data-act="front">맨 앞으로</button>
               <button class="chip" type="button" data-act="del">빼기</button>
@@ -357,6 +399,8 @@
     function loadPhoto(src) {
       room.onload = () => {
         S.photo = src; S.natural = [room.naturalWidth, room.naturalHeight];
+        S.room = analyzeRoom(room);
+        S.items.forEach((it, i) => place(it, i));
         stage.style.aspectRatio = `${room.naturalWidth} / ${room.naturalHeight}`;
         stage.classList.add('has-photo'); room.hidden = false;
         document.getElementById('bar').hidden = false;
@@ -372,10 +416,29 @@
       loadPhoto(URL.createObjectURL(file));
     }
 
+    // 세워 두는 조명은 바닥선에 밑면을 맞추고, 매다는 조명은 위쪽에 둠
+    const standing = (l) => l.photo || l.y > .5;
+    function place(it, n, from = 0) {
+      const spots = (S.room && S.room.spots) || [.5, .3, .7, .18, .82].map((x) => ({ x, floor: .86 }));
+      const used = S.items.filter((o) => o !== it).map((o) => o.x);
+      let k = -1;
+      for (let j = 0; j < spots.length; j++) {
+        const i = (from + j) % spots.length;
+        if (used.every((u) => Math.abs(u - spots[i].x) > .14)) { k = i; break; }
+      }
+      if (k < 0) k = from % spots.length;
+      const sp = spots[k];
+      it.spot = k; it.x = sp.x;
+      if (standing(it.l)) {
+        // 앉는 자리가 아래쪽일수록(가까울수록) 조금 크게
+        it.h = Math.min(.5, it.l.h * (.75 + (sp.floor - .55) * 1.3));
+        it.y = sp.floor - it.h / 2;
+      } else { it.h = it.l.h; it.y = it.l.y; }
+    }
     function addLamp(i) {
-      const l = list[i];
-      const n = S.items.length;
-      S.items.push({ key: ++S.seq, l, x: .5 + [0, .22, -.22, .36, -.36][n % 5], y: l.y, h: l.h, flip: false });
+      const it = { key: ++S.seq, l: list[i], x: .5, y: list[i].y, h: list[i].h, flip: false };
+      place(it, S.items.length);
+      S.items.push(it);
       S.sel = S.items.length - 1;
     }
 
@@ -386,7 +449,8 @@
       placed.innerHTML = S.items.map((it, i) => `
         <div class="pl${i === S.sel ? ' sel' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(it.l.name)}, 끌어서 옮기기"
           style="left:${it.x * 100}%;top:${it.y * 100}%;height:${it.h * 100}%;aspect-ratio:${it.l.aspect}">
-          <img src="${S.on ? it.l.on : it.l.off}" alt="" draggable="false" class="${it.l.photo ? 'photo' : ''}" style="${it.flip ? 'transform:scaleX(-1)' : ''}">
+          ${standing(it.l) ? '<span class="shadow" aria-hidden="true"></span>' : ''}
+          <img src="${S.on ? it.l.on : it.l.off}" alt="" draggable="false" class="${it.l.photo ? 'photo' : ''}" style="${it.flip ? 'transform:scaleX(-1);' : ''}${S.room && !S.on ? `filter:${S.room.tone}` : ''}">
           <span class="rh" data-rh aria-hidden="true"></span>
         </div>`).join('');
       glows.innerHTML = S.on ? S.items.map((it) => {
@@ -497,6 +561,7 @@
       const act = e.target.closest('[data-act]')?.dataset.act;
       const it = S.items[S.sel];
       if (!act || !it) return;
+      if (act === 'auto') place(it, S.sel, (it.spot ?? -1) + 1);
       if (act === 'flip') it.flip = !it.flip;
       if (act === 'front') { S.items.splice(S.sel, 1); S.items.push(it); S.sel = S.items.length - 1; }
       if (act === 'del') { S.items.splice(S.sel, 1); S.sel = S.items.length - 1; }
@@ -554,8 +619,14 @@
     for (const it of S.items) {
       const im = await loadImg(S.on ? it.l.on : it.l.off);
       const hpx = it.h * H, wpx = hpx * it.l.aspect;
+      if (it.l.photo || it.l.y > .5) {
+        g.save(); g.translate(it.x * W, it.y * H + hpx * .49); g.scale(1, .16);
+        const sh = g.createRadialGradient(0, 0, 0, 0, 0, wpx * .62);
+        sh.addColorStop(0, 'rgba(30,20,10,.5)'); sh.addColorStop(1, 'rgba(30,20,10,0)');
+        g.fillStyle = sh; g.fillRect(-wpx, -wpx, wpx * 2, wpx * 2); g.restore();
+      }
       g.save(); g.translate(it.x * W, it.y * H); if (it.flip) g.scale(-1, 1);
-      if (it.l.photo && !S.on) g.filter = 'brightness(.93) saturate(.75)';
+      if (!S.on && S.room && S.room.tone !== 'none') g.filter = S.room.tone;
       g.drawImage(im, -wpx / 2, -hpx / 2, wpx, hpx); g.restore();
     }
     const blob = await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no()), 'image/jpeg', .92));
