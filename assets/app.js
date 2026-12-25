@@ -202,18 +202,28 @@
   /* ---------- 첫 화면: 타일 위 실제 도자기 스탠드 + 줄 스위치 ---------- */
   let lit = false;
 
+  // 사진(1080×980) 속 스탠드와 줄 스위치 자리
   function pageHome() {
     return `<section class="home">
         <h1 class="sr-only">${esc(SHOP.name)}</h1>
-        <div class="room-light" aria-hidden="true"></div>
-        <div class="lampbox">
-          <div class="dome-light" aria-hidden="true"></div>
-          <img class="real-lamp" src="images/lamp-white.png" alt="흰 도자기 스탠드 조명" width="251" height="376">
-          <svg class="cord" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path d="M80,146 C100,152 118,150 140,148 L172,147 C230,146 320,150 900,149" fill="none" stroke="#fbfaf6" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-          </svg>
-          <button class="cord-switch" type="button" aria-pressed="false" aria-label="조명 켜기"><span class="rocker"></span></button>
-        </div>
+        <svg class="home-photo" viewBox="0 0 1080 980" preserveAspectRatio="xMidYMax slice" role="img" aria-label="타일 조리대 위의 흰 도자기 스탠드 조명">
+          <defs>
+            <radialGradient id="kill" cx="555" cy="330" r="380" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#1a1108" stop-opacity=".5"/>
+              <stop offset=".6" stop-color="#1a1108" stop-opacity=".3"/>
+              <stop offset="1" stop-color="#1a1108" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <image href="images/home-lamp.jpg" width="1080" height="980"/>
+          <g class="off-shade">
+            <rect width="1080" height="980" fill="#140c05" opacity=".56"/>
+            <rect width="1080" height="980" fill="url(#kill)"/>
+          </g>
+          <ellipse class="hint" cx="712" cy="790" rx="62" ry="30"/>
+          <path class="hot" data-toggle d="M432,455 L560,470 L686,438 L640,560 L628,830 L560,850 L470,835 L466,560 Z" fill="transparent"/>
+          <rect class="hot sw" data-toggle x="650" y="755" width="125" height="72" rx="18" fill="transparent"
+            role="button" tabindex="0" aria-pressed="false" aria-label="조명 켜기"/>
+        </svg>
         <a class="try-cta" href="#/try">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 17h5M10.5 14.5h3l.8-4.5h-4.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7.5v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           우리 집에 조명 놓아보기
@@ -224,7 +234,7 @@
   function setLit(on) {
     lit = on;
     document.body.classList.toggle('lit', on);
-    const sw = document.querySelector('.cord-switch');
+    const sw = document.querySelector('.home .sw');
     if (sw) {
       sw.setAttribute('aria-pressed', String(on));
       sw.setAttribute('aria-label', on ? '조명 끄기' : '조명 켜기');
@@ -232,8 +242,11 @@
   }
 
   function bindHome() {
-    document.querySelector('.cord-switch').addEventListener('click', () => setLit(!lit));
-    document.querySelector('.real-lamp').addEventListener('click', () => setLit(!lit));
+    const svg = document.querySelector('.home-photo');
+    svg.addEventListener('click', (e) => { if (e.target.closest('[data-toggle]')) setLit(!lit); });
+    svg.addEventListener('keydown', (e) => {
+      if (e.target.classList.contains('sw') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setLit(!lit); }
+    });
     setLit(lit);
   }
 
