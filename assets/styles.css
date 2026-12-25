@@ -35,6 +35,7 @@ body::before {
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 img { max-width: 100%; display: block; }
+body.lit { background-color: var(--paper-warm); }
 [hidden] { display: none !important; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -110,18 +111,43 @@ img { max-width: 100%; display: block; }
 }
 .drawer-foot a { text-decoration: none; }
 
-/* ---------- 첫 화면: 직접 찍은 사진 ---------- */
-.home { position: relative; margin: 0; overflow: hidden; height: 100vh; height: 100svh; background: #1a1209; }
-.home-photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.only-lamp { opacity: 0; transition: opacity 1.4s ease; }
-.lit .only-lamp { opacity: 1; }
-.hot { cursor: pointer; outline: none; }
-.hot.sw:focus-visible { stroke: #fff; stroke-width: 3; }
-/* 스위치 자리를 살짝 알려 줌 (한 번 누르면 사라짐) */
-.hint { fill: none; stroke: rgba(255, 240, 205, .85); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: hint 2.6s ease-out infinite; pointer-events: none; }
-.touched .hint { display: none; }
-@keyframes hint { 0% { opacity: .85; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.35); } }
-.is-home .menu-btn span { background: #fbf6ec; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+/* ---------- 첫 화면 ---------- */
+.scene {
+  min-height: 100vh; min-height: 100svh;
+  display: grid; place-items: center;
+  overflow: hidden;
+}
+.scene { --w: min(42vmin, 300px); }
+.stage {
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 2 / 3;
+}
+.hero-lamp { position: relative; width: 100%; height: 100%; overflow: visible; cursor: pointer; }
+
+/* 켜졌을 때 벽에 번지는 노란 빛 */
+.halo {
+  position: fixed; inset: 0;
+  background: radial-gradient(circle calc(var(--w) * 2.2) at 50% calc(50% - var(--w) * .3),
+    rgba(255, 228, 140, .78), rgba(255, 216, 112, .4) 30%, rgba(255, 212, 104, .14) 58%, rgba(255, 212, 104, 0) 100%);
+  opacity: 0; pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+.lit .halo { opacity: 1; animation: breathe 6s ease-in-out 1.6s infinite; }
+@keyframes breathe { 50% { opacity: .82; } }
+
+.switch {
+  position: absolute; left: calc(100% + 6%); bottom: 1%;
+  width: 22%; padding: 0;
+  background: none; border: 0; border-radius: 12px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.switch svg { display: block; width: 100%; height: auto; overflow: visible; }
+.switch .knob { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+.switch[aria-pressed="true"] .knob { transform: translateY(-28px); }
+.switch .led { fill: #d9cfbf; transition: fill .4s ease, filter .4s ease; }
+.switch[aria-pressed="true"] .led { fill: #ffcf4a; filter: drop-shadow(0 0 2px #ffd766); }
+.switch:active svg { transform: scale(.97); }
 
 .try-cta {
   position: absolute; left: 50%; bottom: max(28px, 6svh); transform: translateX(-50%);
@@ -140,6 +166,9 @@ img { max-width: 100%; display: block; }
 .lamp { display: block; width: 100%; height: 100%; }
 .glow { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.85, .6); transition: opacity 1s ease, transform 1.2s cubic-bezier(.2, .8, .2, 1); }
 .warm, .rim { opacity: 0; transition: opacity 1s ease; }
+.lit .hero-lamp .glow { opacity: 1; transform: none; }
+.lit .hero-lamp .warm { opacity: .6; }
+.lit .hero-lamp .rim { opacity: 1; }
 /* 제품 그림은 올려 두면 켜진다 */
 .product-card:hover .glow, .d-item:hover .glow, .brand-card:hover .glow, .gallery .glow { opacity: 1; transform: none; }
 .product-card:hover .warm, .d-item:hover .warm, .brand-card:hover .warm, .gallery .warm { opacity: .6; }
@@ -271,9 +300,9 @@ select { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; 
 .has-photo .drop { display: none; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
-.scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lightcv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .placed { position: absolute; inset: 0; }
-.try-stage:not(.has-photo) .placed, .try-stage:not(.has-photo) .scene { display: none; }
+.try-stage:not(.has-photo) .placed, .try-stage:not(.has-photo) .lightcv { display: none; }
 .pl { position: absolute; transform: translate(-50%, -50%); cursor: grab; outline: none; touch-action: none; }
 .pl:active { cursor: grabbing; }
 .pl img { display: block; width: 100%; height: 100%; pointer-events: none; }

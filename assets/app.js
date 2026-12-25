@@ -102,6 +102,17 @@
     return p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : lampSVG(p.shape || p.category);
   }
 
+  // 벽 스위치 (토글 레버)
+  function switchSVG() {
+    const n = ++svgSeq;
+    return `<svg viewBox="0 0 60 92" aria-hidden="true" focusable="false">${defs(n)}
+      <g filter="url(#cut${n})"><rect x="5" y="4" width="50" height="84" rx="12" fill="#f8f3eb"/></g>
+      <circle class="led" cx="30" cy="12.5" r="2.4"/>
+      <rect x="21" y="20" width="18" height="56" rx="9" fill="#e6ddcf"/>
+      <g class="knob"><circle cx="30" cy="62" r="10.5" fill="#fbf8f2" filter="url(#cut${n})"/></g>
+    </svg>`;
+  }
+
   /* ---------- cart ---------- */
   let memCart = null; // 저장소를 못 쓰는 환경에서는 메모리에 보관
   const cart = {
@@ -202,19 +213,15 @@
   /* ---------- 첫 화면: 타일 위 실제 도자기 스탠드 + 줄 스위치 ---------- */
   let lit = false;
 
-  // 직접 찍은 사진 두 장(방 불을 켠 것 / 끄고 스탠드만 켠 것)을 스위치로 바꿔 보여 줌.
-  // 두 사진은 같은 자리에서 찍어 맞춰 두었고, 좌표는 사진(1080×980) 기준
   function pageHome() {
-    return `<section class="home">
+    const n = ++svgSeq;
+    return `<section class="scene">
         <h1 class="sr-only">${esc(SHOP.name)}</h1>
-        <svg class="home-photo" viewBox="0 0 1080 980" preserveAspectRatio="xMidYMax slice" role="img" aria-label="타일 조리대 위에 켜 둔 흰 도자기 스탠드 조명">
-          <image href="images/home-room.jpg" width="1080" height="980"/>
-          <image class="only-lamp" href="images/home-lamp.jpg" width="1080" height="980"/>
-          <ellipse class="hint" cx="712" cy="790" rx="62" ry="30"/>
-          <path class="hot" data-toggle d="M432,455 L560,470 L686,438 L640,560 L628,830 L560,850 L470,835 L466,560 Z" fill="transparent"/>
-          <rect class="hot sw" data-toggle x="650" y="755" width="125" height="72" rx="18" fill="transparent"
-            role="button" tabindex="0" aria-pressed="false" aria-label="방 불 끄고 조명만 켜기"/>
-        </svg>
+        <div class="stage">
+          <div class="halo" aria-hidden="true"></div>
+          <svg class="hero-lamp" viewBox="0 0 200 300" aria-hidden="true" focusable="false">${defs(n)}${cupLamp(n, true)}</svg>
+          <button class="switch" type="button" aria-pressed="${lit}" aria-label="조명 켜기">${switchSVG()}</button>
+        </div>
         <a class="try-cta" href="#/try">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 17h5M10.5 14.5h3l.8-4.5h-4.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7.5v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           우리 집에 조명 놓아보기
@@ -225,19 +232,13 @@
   function setLit(on) {
     lit = on;
     document.body.classList.toggle('lit', on);
-    const sw = document.querySelector('.home .sw');
-    if (sw) {
-      sw.setAttribute('aria-pressed', String(on));
-      sw.setAttribute('aria-label', on ? '방 불 다시 켜기' : '방 불 끄고 조명만 켜기');
-    }
+    const sw = document.querySelector('.switch');
+    if (sw) { sw.setAttribute('aria-pressed', String(on)); sw.setAttribute('aria-label', on ? '조명 끄기' : '조명 켜기'); }
   }
 
   function bindHome() {
-    const svg = document.querySelector('.home-photo');
-    svg.addEventListener('click', (e) => { if (e.target.closest('[data-toggle]')) { document.body.classList.add('touched'); setLit(!lit); } });
-    svg.addEventListener('keydown', (e) => {
-      if (e.target.classList.contains('sw') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setLit(!lit); }
-    });
+    document.querySelector('.switch').addEventListener('click', () => setLit(!lit));
+    document.querySelector('.hero-lamp').addEventListener('click', () => setLit(!lit));
     setLit(lit);
   }
 
@@ -356,7 +357,7 @@
               </div>
             </div>
             <img class="room" id="room" alt="내가 올린 방 사진" hidden>
-            <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+            <canvas class="lightcv" id="scene" aria-hidden="true"></canvas>
             <div class="placed" id="placed"></div>
           </div>
           <input type="file" id="photo-in" accept="image/*" hidden>
