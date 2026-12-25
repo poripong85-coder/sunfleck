@@ -260,17 +260,11 @@
   let tryCatalog = null;
   function catalog() {
     if (tryCatalog) return tryCatalog;
-    tryCatalog = [{
-      id: 'white-vase', name: '흰 도자기 스탠드', aspect: 239 / 365, off: 'images/lamp-white.png', on: 'images/lamp-white.png',
-      photo: true, lx: .5, ly: .05, h: .32, y: .62,
-    }, {
-      id: 'pink-marble', name: '분홍 마블 스탠드', aspect: 388 / 546, off: 'images/lamp-pink.png', on: 'images/lamp-pink.png',
-      photo: true, lx: .5, ly: .04, h: .3, y: .62,
-    }].concat(PRODUCTS.map((p) => {
+    tryCatalog = PRODUCTS.map((p) => {
       const shape = p.shape || p.category;
       const L = LIGHT[shape] || LIGHT.cup;
       return { id: p.id, product: p.id, name: p.name, aspect: 260 / 310, off: lampImageURL(shape, false), on: lampImageURL(shape, true), ...L };
-    }));
+    });
     return tryCatalog;
   }
 
