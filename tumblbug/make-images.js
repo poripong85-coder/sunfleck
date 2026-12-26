@@ -63,6 +63,26 @@ function twin(lit, opt = {}) {
     <ellipse cx="${100 + d}" cy="90.5" rx="69" ry="5.5" fill="${lit ? '#fff6d2' : '#e8dfd0'}"/>
   </svg>`;
 }
+// 나눈 반쪽을 자른 면 쪽에서 본 모습: 매끈한 단면 띠 + 오목한 안쪽
+const CUP_IN = 'M41,95 C46,132 63,161 71,188 C77,211 64,238 60,258 C80,262 120,262 140,258 C136,238 123,211 129,188 C137,161 154,132 159,95 C140,90 60,90 41,95 Z';
+function shellInside() {
+  const n = ++seq;
+  return `<svg viewBox="-90 -40 380 330" overflow="visible">${defs(n)}
+    <linearGradient id="in${n}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9cebb"/><stop offset=".5" stop-color="#ece4d6"/><stop offset="1" stop-color="#d4c8b4"/></linearGradient>
+    <g filter="url(#cut${n})"><path d="${CUP}" fill="#fbf8f2"/></g>
+    <path d="${CUP_IN}" fill="url(#in${n})"/>
+    <path d="${CUP_IN}" fill="none" stroke="#e2d8c7" stroke-width="1.5"/>
+  </svg>`;
+}
+// 위에서 본 모습: 동그란 입구가 곧은 선으로 둘로
+const topView = (gap) => `<svg viewBox="0 0 220 120" overflow="visible">
+  <g fill="#f8f3eb" stroke="#d9cdb9" stroke-width="2">
+    <path d="M${110 - gap},20 A40,40 0 0 0 ${110 - gap},100 Z"/>
+    <path d="M${110 + gap},20 A40,40 0 0 1 ${110 + gap},100 Z"/>
+  </g>
+  <g fill="#e8dfd0"><path d="M${110 - gap},30 A30,30 0 0 0 ${110 - gap},90 Z"/><path d="M${110 + gap},30 A30,30 0 0 1 ${110 + gap},90 Z"/></g>
+</svg>`;
 const putTwin = (svg, cx, bottom, h) => {
   const w = h * 580 / 330, top = bottom - h * (272 + 40) / 330;
   return `<div class="abs" style="left:${cx - w / 2}px;top:${top}px;width:${w}px;height:${h}px">${svg}</div>`;
@@ -170,14 +190,20 @@ IM.push(['03-shaping.png', W, 760, page(W, 760,
   put(coils(), 620, 430, 380) + cap(500, '손으로 한 바퀴씩, 열심히 빚어요', '쌓고, 다듬고, 말리고, 가마에서 구워요'))]);
 // 4. 하나뿐인 조명
 IM.push(['04-one-of-a-kind.png', W, 760, page(W, 760,
-  putTwin(twin(true), 620, 440, 340) + cap(500, '세상에 하나뿐인 조명', '같은 마음으로 빚어도, 똑같은 조명은 두 번 나오지 않아요'),
+  put(whole(true), 620, 440, 400) + cap(500, '세상에 하나뿐인 조명', '같은 마음으로 빚어도, 똑같은 조명은 두 번 나오지 않아요'),
   { warm: true, halo: haloAt(620, 200, 520, .75) })]);
-// 5. 반으로 나누기
-IM.push(['05-split.png', W, 760, page(W, 760,
-  putTwin(twin(false, { seam: true }), 620, 440, 340) +
-  `<svg class="abs" style="left:0;top:0;width:${W}px;height:760px" viewBox="0 0 ${W} 760"><g fill="none" stroke="#9a8d7b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M360,300 h-70 M304,286 l-14,14 l14,14"/><path d="M880,300 h70 M936,286 l14,14 l-14,14"/></g></svg>` +
-  cap(500, '그 하나를, 반으로 나눠요', '나누어야 비로소 완성되는 조명이에요'))]);
+// 5. 반으로 나누기: 하나 → 곧게 나눈 두 쪽 → 각각 온전한 조명
+{
+  const arrow = (x) => `<svg class="abs" style="left:${x}px;top:200px;width:60px;height:24px" viewBox="0 0 60 24"><path d="M4,12 H52 M42,4 L52,12 L42,20" fill="none" stroke="#9a8d7b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const label = (x, t) => `<div class="abs" style="left:${x - 140}px;top:390px;width:280px;text-align:center;font-size:24px;font-weight:400">${t}</div>`;
+  const top = (x, gap) => `<div class="abs" style="left:${x - 100}px;top:446px;width:200px;height:110px">${gap ? topView(gap) : `<svg viewBox="0 0 220 120"><circle cx="110" cy="60" r="40" fill="#f8f3eb" stroke="#d9cdb9" stroke-width="2"/><circle cx="110" cy="60" r="30" fill="#e8dfd0"/></svg>`}</div>`;
+  IM.push(['05-split.png', W, 780, page(W, 780,
+    put(whole(false), 210, 360, 300) + label(210, '하나로 빚어요') + top(210, 0) + `<div class="abs" style="left:0;top:540px;width:1240px;text-align:center;font-size:17px;color:#9a8d7b"></div>` + arrow(345) +
+    put(shellInside(), 535, 360, 300) + put(whole(false), 705, 360, 300) + label(620, '곧게 반으로 나눠요') + top(620, 12) + arrow(820) +
+    put(whole(true), 975, 360, 260) + put(whole(true), 1115, 360, 260) + label(1045, '각각 온전한 조명이 돼요') +
+    `<div class="abs" style="left:905px;top:360px;width:280px;height:2px;background:#cbc2b3"></div>` +
+    `<div class="cap" style="top:590px"><div class="t">그 하나를, 반으로 나눠요</div><div class="s">나눈 자리는 매끈하게 다듬어, 반쪽 하나가 그대로 조명이 돼요</div></div>`)]);
+}
 // 6. 서로에게만 맞는 반쪽
 IM.push(['06-perfect-fit.png', W, 760, page(W, 760,
   put(whole(false), 480, 440, 360) + put(whole(false), 760, 440, 360) +
@@ -191,8 +217,8 @@ IM.push(['07-two-homes.png', W, 820, page(W, 820,
   { warm: true, halo: `${haloAt(330, 230, 300, .55)}, ${haloAt(910, 230, 300, .55)}` })]);
 // 8. 다시 하나
 IM.push(['08-together.png', W, 760, page(W, 760,
-  putTwin(twin(true), 620, 440, 340) +
-  cap(500, '나란히 두면, 다시 하나의 빛', '빛은 나누어도 줄어들지 않아요. 두 곳이 밝아질 뿐이에요'),
+  put(whole(true), 620, 440, 400) +
+  cap(500, '다시 맞대면, 하나의 빛', '빛은 나누어도 줄어들지 않아요. 두 곳이 밝아질 뿐이에요'),
   { warm: true, halo: haloAt(620, 200, 560, .85) })]);
 // 9. 손으로 빚어 모두 달라요
 {
