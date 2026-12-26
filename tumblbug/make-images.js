@@ -50,7 +50,24 @@ function whole(lit, opt = {}) {
     <ellipse cx="100" cy="90.5" rx="69" ry="5.5" fill="${lit ? '#fff6d2' : '#e8dfd0'}"/>
   </svg>`;
 }
-// 반쪽: side 'L' | 'R', 나눈 면을 조금 어둡게 그려 두께가 보이게
+// 나누기 전: 온전한 두 조명이 옆구리로 이어진 하나의 조형
+function twin(lit, opt = {}) {
+  const n = ++seq, d = 54;
+  const a = `<path d="${CUP}" transform="translate(${-d},0)" fill="#f8f3eb"/><path d="${CUP}" transform="translate(${d},0)" fill="#f8f3eb"/>`;
+  return `<svg viewBox="-190 -40 580 330" overflow="visible">${defs(n)}
+    ${lit ? glow(n, 100 - d, 71, opt.k || 1) + glow(n, 100 + d, 71, opt.k || 1) : ''}
+    <g filter="url(#cut${n})">${a}</g>
+    ${lit ? `<g opacity=".6"><path d="${CUP}" transform="translate(${-d},0)" fill="url(#warm${n})"/><path d="${CUP}" transform="translate(${d},0)" fill="url(#warm${n})"/></g>` : ''}
+    ${opt.seam ? `<path d="M100,96 V262" fill="none" stroke="#b9ab95" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>` : ''}
+    <ellipse cx="${100 - d}" cy="90.5" rx="69" ry="5.5" fill="${lit ? '#fff6d2' : '#e8dfd0'}"/>
+    <ellipse cx="${100 + d}" cy="90.5" rx="69" ry="5.5" fill="${lit ? '#fff6d2' : '#e8dfd0'}"/>
+  </svg>`;
+}
+const putTwin = (svg, cx, bottom, h) => {
+  const w = h * 580 / 330, top = bottom - h * (272 + 40) / 330;
+  return `<div class="abs" style="left:${cx - w / 2}px;top:${top}px;width:${w}px;height:${h}px">${svg}</div>`;
+};
+// (예전) 반쪽: side 'L' | 'R', 나눈 면을 조금 어둡게 그려 두께가 보이게
 function half(side, lit, opt = {}) {
   const n = ++seq;
   const cx = side === 'L' ? 64 : 136;
@@ -135,10 +152,10 @@ const W = 1240;
 
 // 0. 대표 이미지 (4:3, 글자 없음)
 IM.push(['00-cover.png', 1240, 930, page(1240, 930,
-  put(half('L', true), 540, 760, 520) + put(half('R', true), 700, 760, 520), { warm: true, halo: haloAt(620, 420, 700, .8) })]);
+  put(whole(true), 470, 760, 460) + put(whole(true), 770, 760, 460), { warm: true, halo: haloAt(620, 420, 700, .8) })]);
 // 0-1. 대표 이미지 (제목 포함)
 IM.push(['00-cover-title.png', 1240, 930, page(1240, 930,
-  put(half('L', true), 548, 690, 460) + put(half('R', true), 692, 690, 460) +
+  put(whole(true), 490, 690, 410) + put(whole(true), 750, 690, 410) +
   `<div class="cap" style="top:744px"><div class="t" style="font-size:40px">세상에 하나뿐인 조명, 열심히 빚어 반으로 나눠요</div><div class="s" style="font-size:22px;margin-top:8px">SUNFLECK · CYAN · KINYOMIN</div></div>`,
   { warm: true, halo: haloAt(620, 380, 640, .8) })]);
 // 1. sunfleck
@@ -153,29 +170,29 @@ IM.push(['03-shaping.png', W, 760, page(W, 760,
   put(coils(), 620, 430, 380) + cap(500, '손으로 한 바퀴씩, 열심히 빚어요', '쌓고, 다듬고, 말리고, 가마에서 구워요'))]);
 // 4. 하나뿐인 조명
 IM.push(['04-one-of-a-kind.png', W, 760, page(W, 760,
-  put(whole(true), 620, 440, 400) + cap(500, '세상에 하나뿐인 조명', '같은 마음으로 빚어도, 똑같은 조명은 두 번 나오지 않아요'),
+  putTwin(twin(true), 620, 440, 340) + cap(500, '세상에 하나뿐인 조명', '같은 마음으로 빚어도, 똑같은 조명은 두 번 나오지 않아요'),
   { warm: true, halo: haloAt(620, 200, 520, .75) })]);
 // 5. 반으로 나누기
 IM.push(['05-split.png', W, 760, page(W, 760,
-  put(whole(false, { seam: true }), 620, 440, 400) +
+  putTwin(twin(false, { seam: true }), 620, 440, 340) +
   `<svg class="abs" style="left:0;top:0;width:${W}px;height:760px" viewBox="0 0 ${W} 760"><g fill="none" stroke="#9a8d7b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M440,300 h-70 M384,286 l-14,14 l14,14"/><path d="M800,300 h70 M856,286 l14,14 l-14,14"/></g></svg>` +
+    <path d="M360,300 h-70 M304,286 l-14,14 l14,14"/><path d="M880,300 h70 M936,286 l14,14 l-14,14"/></g></svg>` +
   cap(500, '그 하나를, 반으로 나눠요', '나누어야 비로소 완성되는 조명이에요'))]);
 // 6. 서로에게만 맞는 반쪽
 IM.push(['06-perfect-fit.png', W, 760, page(W, 760,
-  put(half('L', false, { edge: '#e9b75a', edgeW: 6 }), 520, 440, 400) + put(half('R', false, { edge: '#e9b75a', edgeW: 6 }), 720, 440, 400) +
-  cap(500, '서로에게만 꼭 맞는 반쪽', '나뉜 결과 굴곡은 세상에서 서로에게만 맞아요'))]);
+  put(whole(false), 480, 440, 360) + put(whole(false), 760, 440, 360) +
+  cap(500, '하나만으로도 온전한 조명', '나눈 자리까지 매끈하게 다듬어, 반쪽이 그대로 하나의 조명이 돼요'))]);
 // 7. 두 집
 IM.push(['07-two-homes.png', W, 820, page(W, 820,
   room(110, 70, 440, 420) + room(690, 70, 440, 420) +
-  put(half('R', true), 330, 450, 300) + put(half('L', true), 910, 450, 300) +
+  put(whole(true), 330, 450, 300) + put(whole(true), 910, 450, 300) +
   `<svg class="abs" style="left:0;top:0;width:${W}px;height:820px" viewBox="0 0 ${W} 820"><path d="M420,150 C540,40 700,40 820,150" fill="none" stroke="#c9a44c" stroke-width="2.4" stroke-dasharray="3 10" stroke-linecap="round" opacity=".8"/></svg>` +
   cap(560, '멀리 있어도, 같은 빛의 반쪽', '내 방의 빛, 그 나머지 반은 소중한 사람의 방에'),
   { warm: true, halo: `${haloAt(330, 230, 300, .55)}, ${haloAt(910, 230, 300, .55)}` })]);
 // 8. 다시 하나
 IM.push(['08-together.png', W, 760, page(W, 760,
-  put(half('L', true, { k: 1 }), 616, 440, 400) + put(half('R', true, { k: 1 }), 624, 440, 400) +
-  cap(500, '다시 맞대면, 하나의 빛', '빛은 나누어도 줄어들지 않아요. 두 곳이 밝아질 뿐이에요'),
+  putTwin(twin(true), 620, 440, 340) +
+  cap(500, '나란히 두면, 다시 하나의 빛', '빛은 나누어도 줄어들지 않아요. 두 곳이 밝아질 뿐이에요'),
   { warm: true, halo: haloAt(620, 200, 560, .85) })]);
 // 9. 손으로 빚어 모두 달라요
 {
@@ -207,7 +224,7 @@ IM.push(['08-together.png', W, 760, page(W, 760,
   ];
   const cw = 250, gap = 26, x0 = (W - (cw * 4 + gap * 3)) / 2;
   const cards = items.map(([t, s, b], i) => `<div class="abs" style="left:${x0 + i * (cw + gap)}px;top:200px;width:${cw}px;height:420px;border-radius:22px;background:#e9e3d8;box-shadow:0 6px 18px rgba(107,90,68,.12)">
-      <div class="abs" style="left:0;top:0;width:${cw}px;height:220px;overflow:hidden">${i === 3 ? put(coils(), cw / 2, 205, 190) : put(half('L', true), cw / 2 - 26, 205, 190) + put(half('R', true), cw / 2 + 26, 205, 190)}</div>
+      <div class="abs" style="left:0;top:0;width:${cw}px;height:220px;overflow:hidden">${i === 3 ? put(coils(), cw / 2, 205, 190) : put(whole(true), cw / 2 - 48, 205, 160) + put(whole(true), cw / 2 + 48, 205, 160)}</div>
       <div class="abs" style="left:0;right:0;top:230px;text-align:center;font-size:24px;font-weight:500">${t}</div>
       <div class="abs" style="left:14px;right:14px;top:276px;text-align:center;font-size:18px;line-height:1.6;color:#6f665b">${s}</div>
       ${b ? `<div class="abs" style="left:50%;transform:translateX(-50%);top:364px;font-size:16px;padding:4px 14px;border-radius:999px;background:#2d2a26;color:#f8f3eb">${b}</div>` : ''}
