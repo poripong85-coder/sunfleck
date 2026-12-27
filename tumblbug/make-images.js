@@ -161,7 +161,6 @@ function coils() {
   }
   return `<svg viewBox="-90 -40 380 330" overflow="visible">${defs(n)}
     <g filter="url(#cut${n})">${rows.join('')}</g>
-    <path d="M168,92 C196,70 230,82 226,108 C222,128 190,124 196,104" fill="none" stroke="#f3ecdf" stroke-width="18" stroke-linecap="round" filter="url(#cut${n})"/>
   </svg>`;
 }
 // 집 창문 틀
