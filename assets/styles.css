@@ -1,10 +1,10 @@
-/* SUNFLECK — 크림색 종이, 마커 그림, 큰 명조 */
+/* SUNFLECK — 결이 있는 종이와 목탄, 두 가지만 */
 :root {
   color-scheme: light;
-  --bg: #fffaf0;
-  --ink: #3b2a24;
-  --soft: #7d6a60;
-  --line: #eadfce;
+  --bg: #f1e6d0;
+  --ink: #2b2623;
+  --soft: #6a5f55;
+  --line: #c9bba2;
   --serif: 'Hahmlet', 'Nanum Myeongjo', AppleMyungjo, serif;
   --sans: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --x: clamp(20px, 5vw, 72px);
@@ -14,7 +14,7 @@
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
 body {
-  margin: 0; background: var(--bg); color: var(--ink);
+  margin: 0; background: var(--bg) url(../images/paper.webp) 0 0/320px; color: var(--ink);
   font: 400 16px/1.75 var(--sans); letter-spacing: -.01em;
   word-break: keep-all; overflow-wrap: break-word; overflow-x: clip;
 }
@@ -34,7 +34,7 @@ main:focus { outline: 0; }
 /* 머리말 */
 .top {
   position: sticky; top: 0; z-index: 5; height: 64px; padding-inline: var(--x);
-  display: flex; align-items: center; justify-content: space-between; background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between; background: var(--bg) url(../images/paper.webp) 0 0/320px;
 }
 .logo { font: 500 18px/44px var(--serif); letter-spacing: .02em; }
 .top nav { display: flex; gap: clamp(16px, 3vw, 36px); font-size: 15px; line-height: 44px; }
@@ -51,7 +51,7 @@ main:focus { outline: 0; }
 .btn:hover { opacity: .8; }
 
 /* 색면과 사진 */
-.split { background: var(--field); display: grid; grid-template-columns: 1fr 1fr; }
+.split { display: grid; grid-template-columns: 1fr 1fr; }
 .split .pic { padding: 2vw; height: min(calc(100svh - 64px), 900px); min-height: 560px; overflow: hidden; }
 .split .say { padding: clamp(32px, 5vw, 72px) var(--x); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
 .split .say > :last-child { display: grid; gap: 24px; justify-items: start; }
@@ -80,16 +80,16 @@ main:focus { outline: 0; }
 .tabs button[aria-pressed=true] { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 8px; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 5vw, 72px) clamp(14px, 2vw, 28px); }
 .card { display: block; }
-.card .pic { background: var(--field); padding: 8%; aspect-ratio: 1/1.12; overflow: hidden; margin-bottom: 16px; }
+.card .pic { aspect-ratio: 4/5; overflow: hidden; margin-bottom: 16px; }
 .card img { transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
 .card:hover img { transform: scale(1.025); }
 .card h3 { font-size: clamp(18px, 1.7vw, 23px); line-height: 1.4; margin-bottom: 6px; }
 .card p { font-size: 14px; line-height: 1.6; color: var(--soft); }
 
 /* 큐레이터 제안 띠 */
-.call { margin-top: var(--gap); background: #fbdcd8; padding: clamp(40px, 6vw, 88px) var(--x); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(24px, 5vw, 80px); }
+.call { margin-top: var(--gap); background: var(--ink); color: var(--bg); padding: clamp(40px, 6vw, 88px) var(--x); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(24px, 5vw, 80px); }
 .call div { display: grid; gap: 28px; justify-items: start; }
-.call img { height: auto; }
+.call img { height: auto; filter: invert(1) sepia(.35); }
 .call h2 { font-size: clamp(28px, 3.3vw, 48px); }
 
 /* 본문 */
@@ -101,7 +101,7 @@ main:focus { outline: 0; }
 .steps span { color: var(--soft); font-size: 15px; padding-top: 4px; }
 .steps h3 { font-size: 22px; margin-bottom: 8px; }
 .steps p { max-width: 34em; }
-.lock { margin-top: 40px; padding: clamp(28px, 5vw, 48px); background: var(--field); display: grid; gap: 20px; justify-items: start; }
+.lock { background: var(--ink); color: var(--bg); --fill: var(--bg); --on: var(--ink); margin-top: 40px; padding: clamp(28px, 5vw, 48px); display: grid; gap: 20px; justify-items: start; }
 
 .bar { display: none; }
 

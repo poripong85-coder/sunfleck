@@ -34,7 +34,6 @@ const PEOPLE = [
 
 /*
  * image: images/ 폴더의 파일 이름(확장자 제외). 세로 4:5, 배경이 투명한 그림입니다.
- * field: 그림 뒤에 까는 옅은 종이 색
  * open: 구입 전에 보여 줄 항목 수
  */
 const PIECES = [

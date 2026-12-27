@@ -23,10 +23,9 @@
   const has = p => store.owned.includes(p.id) || store.subs.includes(p.by);
   const canRead = p => has(p) || p === todays();
 
-  const colors = p => `style="--field:${p.field}"`;
   const card = p => `
     <a class="card" href="#${p.id}">
-      <div class="pic" ${colors(p)}><img src="${src(p.image)}" alt="" loading="lazy" width="1080" height="1350"></div>
+      <div class="pic"><img src="${src(p.image)}" alt="" loading="lazy" width="1080" height="1350"></div>
       <h3>${p.title}</h3>
       <p><b>${person(p.by).name}</b> · ${p.kind}, ${p.unit}</p>
       <p>${has(p) ? '보관함에 있음' : p === todays() ? '오늘 전체 공개' : won(p.price)}</p>
@@ -38,7 +37,7 @@
   function home() {
     const t = todays();
     app.innerHTML = `
-      <section class="split" ${colors(t)}>
+      <section class="split">
         <div class="say">
           <p>오늘의 취향. 자정까지 전체 공개합니다.</p>
           <div>
@@ -83,7 +82,7 @@
     document.body.classList.toggle('has-bar', !all);
     app.innerHTML = `
       <article>
-        <section class="split" ${colors(p)}>
+        <section class="split">
           <div class="say">
             <p>${p.kind}, ${p.unit}</p>
             <div>
@@ -103,7 +102,7 @@
             <li><span>${a}</span><div><h3>${b}</h3><p>${c}</p></div></li>`).join('')}
           </ol>
           ${all ? '' : `
-          <div class="lock" ${colors(p)}>
+          <div class="lock">
             <h2>나머지 ${rest}개는 구입한 뒤 열립니다</h2>
             <p>한 번 사면 보관함에서 계속 볼 수 있습니다.</p>
             <button class="btn full" type="button" data-buy="${p.id}">${won(p.price)}에 구입</button>
@@ -116,9 +115,9 @@
   const others = (list, title) => list.length ? `<section class="sec"><header><h2>${title}</h2></header><div class="grid">${list.map(card).join('')}</div></section>` : '';
 
   function profile(w) {
-    const list = PIECES.filter(p => p.by === w.id), c = list.find(p => p.image === w.cover) || list[0], sub = store.subs.includes(w.id);
+    const list = PIECES.filter(p => p.by === w.id), sub = store.subs.includes(w.id);
     app.innerHTML = `
-      <section class="split" ${colors(c)}>
+      <section class="split">
         <div class="say">
           <p>${w.name}</p>
           <div>
