@@ -259,6 +259,26 @@ IM.push(['08-together.png', W, 760, page(W, 760,
     `<div class="cap" style="top:70px"><div class="t">선물 구성</div></div>` + cards)]);
 }
 
+// 텀블벅 대표 이미지: 정사각형(1:1), 1200px, 글자 없음 — 최대 5장 슬라이더
+{
+  const S = 1200;
+  const sq = (name, body, o) => IM.push([name, S, S, page(S, S, body, o)]);
+  sq('sq-1-pair.png', put(whole(true), 440, 880, 520) + put(whole(true), 760, 880, 520), { warm: true, halo: haloAt(600, 470, 760, .8) });
+  sq('sq-2-one.png', put(whole(true), 600, 900, 640), { warm: true, halo: haloAt(600, 430, 720, .8) });
+  sq('sq-3-split.png',
+    put(whole(false), 260, 420, 280) + put(shellInside(), 860, 420, 280) + put(whole(false), 1010, 420, 280) +
+    `<svg class="abs" style="left:430px;top:240px;width:340px;height:40px" viewBox="0 0 340 40"><path d="M10,20 H320 M306,8 L320,20 L306,32" fill="none" stroke="#9a8d7b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
+    put(whole(true), 470, 1000, 380) + put(whole(true), 730, 1000, 380) +
+    `<div class="abs" style="left:300px;top:1000px;width:600px;height:2px;background:#cbc2b3"></div>`,
+    { halo: haloAt(600, 760, 560, .7) });
+  sq('sq-4-two-homes.png',
+    room(70, 300, 500, 600) + room(630, 300, 500, 600) +
+    put(whole(true), 320, 820, 380) + put(whole(true), 880, 820, 380) +
+    `<svg class="abs" style="left:0;top:0;width:${S}px;height:${S}px" viewBox="0 0 ${S} ${S}"><path d="M380,360 C500,200 700,200 820,360" fill="none" stroke="#c9a44c" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round" opacity=".8"/></svg>`,
+    { warm: true, halo: `${haloAt(320, 520, 360, .55)}, ${haloAt(880, 520, 360, .55)}` });
+  sq('sq-5-flecks.png', flecks(S, S) + put(whole(true), 600, 1000, 460), { warm: true, halo: haloAt(600, 680, 520, .6) });
+}
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
