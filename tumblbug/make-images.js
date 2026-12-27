@@ -282,6 +282,10 @@ IM.push(['08-together.png', W, 760, page(W, 760,
   IM.push(['12-making.png', W, 960, page(W, 960, body)]);
 }
 
+// 영상용 그림 한 쌍 (꺼짐/켜짐), 4:5
+IM.push(['v-off.png', 864, 1080, page(864, 1080, put(whole(false), 432, 860, 560))]);
+IM.push(['v-on.png', 864, 1080, page(864, 1080, put(whole(true), 432, 860, 560), { warm: true, halo: haloAt(432, 330, 620, .85) })]);
+
 // 텀블벅 대표 이미지: 정사각형(1:1), 1200px, 글자 없음 — 최대 5장 슬라이더
 {
   const S = 1200;
