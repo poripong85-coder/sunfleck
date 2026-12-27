@@ -259,6 +259,30 @@ IM.push(['08-together.png', W, 760, page(W, 760,
     `<div class="cap" style="top:70px"><div class="t">선물 구성</div></div>` + cards)]);
 }
 
+// 12. 제작 과정 6단계
+{
+  const kiln = `<svg viewBox="0 0 200 200"><rect x="30" y="40" width="140" height="140" rx="22" fill="#e6dccb" stroke="#cbbfa9" stroke-width="3"/><rect x="52" y="64" width="96" height="78" rx="14" fill="#5a4a3a"/><path d="M78,142 C74,120 92,112 86,92 C102,104 106,96 104,84 C120,100 126,122 122,142 Z" fill="#f2b65a"/><path d="M90,142 C88,128 98,122 96,110 C106,120 112,130 110,142 Z" fill="#ffe2a0"/><circle cx="100" cy="162" r="6" fill="#b9ab94"/><rect x="88" y="18" width="24" height="24" rx="6" fill="#d9cdb9"/></svg>`;
+  const steps = [
+    ['흙 고르기', '한 덩이 흙을 골라 반죽해요', `<div class="abs" style="left:-80px;top:40px;width:300px;height:200px">${clay}</div>`],
+    ['손으로 쌓아 빚기', '틀 없이 한 바퀴씩 쌓아 올려요', put(coils(), 70, 250, 220)],
+    ['다듬고 말리기', '손끝으로 결을 다듬고 천천히 말려요', put(whole(false), 70, 250, 210)],
+    ['가마에서 굽기', '높은 온도에서 단단하게 구워요', `<div class="abs" style="left:-30px;top:60px;width:200px;height:200px">${kiln}</div>`],
+    ['곧게 반으로 나누기', '나눈 자리는 매끈하게 다듬어요', put(shellInside(), 70, 250, 210)],
+    ['전구 달고 켜기', 'KC 인증 부품으로 조립하고 검사해요', put(whole(true), 70, 250, 210)],
+  ];
+  const cw = 360, ch = 380, x0 = 80, y0 = 150;
+  let body = `<div class="abs" style="left:0;top:56px;width:${W}px;text-align:center;font-size:40px;font-weight:500">이렇게 만들어요</div>`;
+  steps.forEach(([t, d, art], i) => {
+    const c = i % 3, r = Math.floor(i / 3), x = x0 + c * (cw + 20), y = y0 + r * (ch + 20);
+    body += `<div class="abs" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;border-radius:26px;background:rgba(248,243,235,.5);box-shadow:inset 0 0 0 2px rgba(203,194,179,.7)">
+      <div class="abs" style="left:24px;top:20px;width:40px;height:40px;border-radius:50%;background:#c9a44c;color:#fff;font-size:22px;font-weight:600;line-height:40px;text-align:center">${i + 1}</div>
+      <div class="abs" style="left:${cw / 2 - 70}px;top:0;width:140px;height:270px">${art}</div>
+      <div class="abs" style="left:0;top:280px;width:${cw}px;text-align:center;font-size:26px;font-weight:500">${t}</div>
+      <div class="abs" style="left:0;top:322px;width:${cw}px;text-align:center;font-size:18px;color:#8a7d6b">${d}</div></div>`;
+  });
+  IM.push(['12-making.png', W, 960, page(W, 960, body)]);
+}
+
 // 텀블벅 대표 이미지: 정사각형(1:1), 1200px, 글자 없음 — 최대 5장 슬라이더
 {
   const S = 1200;
