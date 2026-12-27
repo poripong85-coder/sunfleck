@@ -265,8 +265,8 @@ IM.push(['08-together.png', W, 760, page(W, 760,
     ['흙 고르기', '한 덩이 흙을 골라 반죽해요', `<div class="abs" style="left:-80px;top:40px;width:300px;height:200px">${clay}</div>`],
     ['손으로 쌓아 빚기', '틀 없이 한 바퀴씩 쌓아 올려요', put(coils(), 70, 250, 220)],
     ['다듬고 말리기', '손끝으로 결을 다듬고 천천히 말려요', put(whole(false), 70, 250, 210)],
-    ['가마에서 굽기', '높은 온도에서 단단하게 구워요', `<div class="abs" style="left:-30px;top:60px;width:200px;height:200px">${kiln}</div>`],
     ['곧게 반으로 나누기', '나눈 자리는 매끈하게 다듬어요', put(shellInside(), 70, 250, 210)],
+    ['가마에서 굽기', '나눈 두 쪽을 함께 단단하게 구워요', `<div class="abs" style="left:-30px;top:60px;width:200px;height:200px">${kiln}</div>`],
     ['전구 달고 켜기', 'KC 인증 부품으로 조립하고 검사해요', put(whole(true), 70, 250, 210)],
   ];
   const cw = 360, ch = 380, x0 = 80, y0 = 150;

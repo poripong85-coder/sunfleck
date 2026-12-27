@@ -29,8 +29,8 @@ const steps = [
   ['흙 고르기', '한 덩이 흙을 골라 반죽해요'],
   ['손으로 쌓아 빚기', '틀 없이 한 바퀴씩 쌓아 올려요'],
   ['다듬고 말리기', '손끝으로 결을 다듬고 천천히 말려요'],
-  ['가마에서 굽기', '높은 온도에서 단단하게 구워요'],
   ['곧게 반으로 나누기', '나눈 자리는 매끈하게 다듬어요'],
+  ['가마에서 굽기', '나눈 두 쪽을 함께 단단하게 구워요'],
   ['전구 달고 켜기', 'KC 인증 부품으로 조립하고 검사해요'],
 ];
 const DUR = 2.8, END = 3.6, TOTAL = steps.length * DUR + END;
@@ -41,8 +41,8 @@ const body = `
 <div id="s0" class="abs sc"><div id="clay" class="abs" style="left:390px;top:440px;width:300px;height:200px">${clay}</div></div>
 <div id="s1" class="abs sc">${put(coilRows(), 540, B, 380)}</div>
 <div id="s2" class="abs sc"><div id="c2a">${put(coilRows(), 540, B, 380)}</div><div id="c2b">${put(whole(false), 540, B, 380)}</div></div>
-<div id="s3" class="abs sc"><div id="kiln" class="abs" style="left:390px;top:330px;width:300px;height:300px">${kiln}</div></div>
-<div id="s4" class="abs sc"><div id="hl" class="abs" style="left:0;top:0;width:${S}px;height:${S}px"><div id="hlA" class="abs" style="inset:0">${put(whole(false), 540, B, 380)}</div><div id="hlB" class="abs" style="inset:0;opacity:0">${put(shellInside(), 540, B, 380)}</div></div><div id="hr" class="abs" style="left:0;top:0;width:${S}px;height:${S}px">${put(whole(false), 540, B, 380)}</div></div>
+<div id="s4" class="abs sc"><div id="kiln" class="abs" style="left:390px;top:330px;width:300px;height:300px">${kiln}</div></div>
+<div id="s3" class="abs sc"><div id="hl" class="abs" style="left:0;top:0;width:${S}px;height:${S}px"><div id="hlA" class="abs" style="inset:0">${put(whole(false), 540, B, 380)}</div><div id="hlB" class="abs" style="inset:0;opacity:0">${put(shellInside(), 540, B, 380)}</div></div><div id="hr" class="abs" style="left:0;top:0;width:${S}px;height:${S}px">${put(whole(false), 540, B, 380)}</div></div>
 <div id="s5" class="abs sc"><div id="off5">${put(whole(false), 540, B, 380)}</div><div id="on5" style="opacity:0">${put(whole(true), 540, B, 380)}</div></div>
 <div id="s6" class="abs sc">${put(whole(true), 400, B, 340)}${put(whole(true), 680, B, 340)}
   <div class="abs" style="left:0;top:${B + 60}px;width:${S}px;text-align:center;font-size:44px;font-weight:400;line-height:1.45">세상에 하나뿐인 조명,<br>열심히 빚어 반으로 나눠요</div></div>
@@ -74,10 +74,10 @@ window.setT=(t)=>{
   // 3 다듬기: 쌓은 흙이 매끈한 조명으로
   {const q=ease((t-2*DUR-.6)/1.1); $('c2a').style.opacity=1-q; $('c2b').style.opacity=q;}
   // 4 가마: 불꽃이 일렁여요
-  {const u3=t-3*DUR, f=1+Math.sin(u3*13)*.06+Math.sin(u3*7.3)*.05;
+  {const u3=t-4*DUR, f=1+Math.sin(u3*13)*.06+Math.sin(u3*7.3)*.05;
    $('flame').style.transform='scale('+(1+Math.sin(u3*9)*.04)+','+f+')'; $('kglow').style.opacity=.25+.15*Math.sin(u3*11);}
   // 5 나누기: 하나가 곧게 둘로, 나눈 면이 보여요
-  {const u4=t-4*DUR, q=ease((u4-.7)/1.0); $('hl').style.transform='translateX('+(-170*q)+'px)'; $('hr').style.transform='translateX('+(170*q)+'px)';
+  {const u4=t-3*DUR, q=ease((u4-.7)/1.0); $('hl').style.transform='translateX('+(-170*q)+'px)'; $('hr').style.transform='translateX('+(170*q)+'px)';
    $('hlB').style.opacity=ease((u4-.9)/.8); $('hlA').style.opacity=1-ease((u4-.9)/.8);}
   // 6 켜기: 딸깍, 바로 켜지고 빛이 번져요
   {const u5=t-5*DUR, on=u5>1.0?1:0, bloom=ease((u5-1.0)/.5);
