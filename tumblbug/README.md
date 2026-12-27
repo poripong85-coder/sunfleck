@@ -264,6 +264,7 @@
 | `03-shaping.png` | 손으로 한 바퀴씩, 열심히 빚어요 |
 | `04-one-of-a-kind.png` | 세상에 하나뿐인 조명 |
 | `12-making.png` | 이렇게 만들어요: 흙 고르기 → 빚기 → 다듬고 말리기 → 굽기 → 반으로 나누기 → 전구 달고 켜기 |
+| `making.mp4` / `making.gif` | 제작 과정 6단계 영상 (20초, 정사각형). `node tumblbug/make-video.js <프레임 폴더>`로 다시 만들 수 있어요 |
 | `05-split.png` | 하나 → 곧게 반으로 → 각각 온전한 조명 (위에서 본 모습 포함) |
 | `06-perfect-fit.png` | 하나만으로도 온전한 조명 |
 | `07-two-homes.png` | 멀리 있어도, 같은 빛의 반쪽 |
