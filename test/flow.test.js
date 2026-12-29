@@ -37,6 +37,13 @@ test('전체 판매 흐름', async () => {
   assert.equal((await call('POST', '/api/admin/orders/1/cancelled', {}, auth)).s, 200);
   assert.equal((await call('GET', '/api/orders/' + o)).b.person, undefined);
 });
+test('코스 공개는 순서와 이름까지만 나간다', async () => {
+  const t = (await call('POST', '/api/admin/people', { slug: 'trip', name: '시험', topic: '산책' }, auth)).b.token, items = [1, 2, 3].map(n => ({ ...item(n, n === 1), day: '첫째 날', note: '메모' + n }));
+  await call('PUT', '/api/write/' + t, { saved: null, draft: { ...draft, pack: { ...draft.pack, route: true, items } } });
+  const id = (await call('GET', '/api/admin', null, auth)).b.people.find(p => p.slug === 'trip').id; await call('POST', `/api/admin/people/${id}/publish`, {}, auth);
+  const p = (await call('GET', '/api/home')).b.people.find(x => x.slug === 'trip'), raw = JSON.stringify(p);
+  assert.deepEqual(p.pack.stops[2], { day: '첫째 날', name: '장소3', note: '메모3' }); assert.ok(!raw.includes('비밀팁2') && !raw.includes('이유3') && !raw.includes('example.com/2'));
+});
 test('위험한 링크와 바깥 파일은 막힌다', async () => {
   const t = (await call('POST', '/api/admin/people', { slug: 'evil', name: 'a', topic: 'b' }, auth)).b.token;
   await call('PUT', '/api/write/' + t, { saved: null, draft: { ...draft, pack: { ...draft.pack, items: [{ name: 'x', why: 'y', link: 'javascript:alert(1)' }] } } });

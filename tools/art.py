@@ -105,12 +105,16 @@ def owl(s):                         # 부엉이
 def bowl(s):                        # 밥 한 그릇
     s.line([(23,68),(77,67.6)], w=B, straight=True, p=.9); s.line([(25,69.4),(31,86),(41,95),(59,95),(69,86),(75,69.4)], w=B, p=.82)
     s.line([(31,66),(39,57),(50,54.6),(61,57),(69,66)], w=B, p=.74); s.line([(18,103),(80,100)], w=1.5, straight=True, p=.86)
+def tangerine(s):                   # 귤 하나
+    s.ring(s.oval(50,66,23,21.5,w=.018), 2, w=B); s.line([(50,44.6),(51,38)], w=B, p=.9)
+    s.line([(51,39),(57,31),(68,31),(62,39),(51,39.6)], w=B, p=.84); s.dot(42.6,63,1.8); s.dot(57.4,63,1.8); s.line([(44,71),(50,75),(56,71)], w=B, p=.86)
+    s.line([(43,88),(42.4,99),(38.6,99.4)], w=B, p=.84); s.line([(57,88),(57.6,99),(61.4,99.4)], w=B, p=.8); s.line([(27,66),(18,60)], w=B, p=.8); s.line([(73,66),(82,59)], w=B, p=.84)
 def note(s):                        # 친구가 건넨 쪽지
     s.line([(22,34),(23,98)], w=B, p=.86, straight=True); s.line([(22,33.4),(63,31.6)], w=B, straight=True, p=.9); s.line([(63,31.6),(78,46.6),(78.4,97)], w=B, straight=True, p=.8); s.line([(22.6,99),(79,98)], w=2, straight=True, p=.92)
     s.rub([(63.6,33),(77,46.6),(63.8,46.4)], p=.66, ang=.7, soft=4, smooth=False)
     s.line([(32,57),(41,55.6),(50,57.4),(60,55.8),(67,57)], w=1.5, p=.86); s.line([(32,69),(43,67.4),(54,69.4),(68,67.8)], w=1.5, p=.78); s.line([(32,81),(40,79.4),(49,81)], w=1.5, p=.86)
 
-ALL = [note, chair, owl, cup, bowl, rabbit, bear, gull, snail, fox, flower]
+ALL = [note, chair, owl, cup, bowl, rabbit, bear, gull, snail, fox, flower, tangerine]
 def run(i):
     s = Charcoal(i + 7); ALL[i](s); n = ALL[i].__name__
     im = Image.fromarray(np.dstack([np.full((H, W), c) for c in INK] + [s.a * 255]).round().astype('uint8'), 'RGBA')

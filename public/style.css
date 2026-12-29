@@ -43,6 +43,9 @@ a { color: inherit; text-decoration: none; } button, input, textarea, select { f
 .lead { font: 400 clamp(18px, 1.9vw, 22px)/1.9 var(--serif); letter-spacing: -.03em; margin-bottom: 28px; }
 .items { margin-top: 36px; border-bottom: 1px solid var(--line); } .items > li { padding-block: 30px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
 .items .area { color: var(--soft); font-size: 15px; } .items .tip { padding-left: 18px; border-left: 2px solid var(--ink); }
+.day { font-size: 26px; padding-bottom: 14px; }
+.stops { margin-top: 44px; } .stops li { position: relative; padding: 0 0 26px 34px; } .stops li::before { content: ''; position: absolute; left: 4px; bottom: 0; width: 1.5px; height: 100%; background: var(--ink); } .stops li:last-child::before { bottom: auto; top: 0; height: calc(100% - 42px); }
+.stops .day { margin-left: -34px; padding: 12px 0 22px; background: var(--paper); position: relative; } .stops strong { position: relative; display: block; font: 400 21px/1.5 var(--serif); letter-spacing: -.03em; } .stops strong::before { content: ''; position: absolute; left: -34px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
 .buy { margin-top: 40px; padding: clamp(28px, 5vw, 48px); background: var(--ink); color: var(--bg); display: grid; gap: 18px; justify-items: start; }
 .buy .btn.full { background: var(--bg); color: var(--ink); } .buy form { width: 100%; } .buy input:not([type=checkbox]) { border-color: var(--bg); } .buy .soft { color: #cfc2aa; }
 .price { font: 400 30px/1.3 var(--serif); }

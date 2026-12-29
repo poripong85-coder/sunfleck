@@ -19,25 +19,28 @@
   function home() {
     app.innerHTML = `
       <section class="hero">
-        <div class="say"><h1>좋은 곳은 늘<br>아는 사람이 알려줬습니다</h1>
-          <p>검색하면 다 나오는데도 우리는 꼭 친구에게 물어봅니다. 그 사람을 알기 때문입니다. 여기서는 어떤 사람인지 먼저 읽고, 그 사람이 아는 곳을 삽니다.</p>
+        <div class="say"><h1>좋은 취향은<br>대개 조용합니다</h1>
+          <p>자신을 알리는 데는 관심이 없고, 좋아하는 것에 오래 몰두해 온 사람들이 있습니다. 그런 사람이 친구에게만 알려 주던 것을 여기서 삽니다.</p>
           <a class="btn full" href="#people">누구에게 물어볼까요</a></div>
         ${img('note')}
       </section>
       <section class="sec" id="s-people"><ul class="who">${site.people.map(p => `
         <li><a href="#${esc(p.slug)}">${img(p.drawing)}<strong>${headline(p)}</strong>
-          <div><p>${esc(p.line)}</p><p class="soft">${p.pack.count ? `${esc(p.pack.title)}, ${p.pack.count}곳 ${won(p.pack.price)}` : '목록을 쓰는 중'}</p></div></a></li>`).join('') || '<li><p style="padding:28px 0">첫 번째 사람들이 목록을 쓰고 있습니다.</p></li>'}</ul></section>
+          <div><p>${esc(p.line)}</p><p class="soft">${p.pack.count ? `${esc(p.pack.title)}, ${p.pack.count}곳${p.pack.price ? ' ' + won(p.pack.price) : ''}` : '목록을 쓰는 중'}</p></div></a></li>`).join('') || '<li><p style="padding:28px 0">첫 번째 사람들이 목록을 쓰고 있습니다.</p></li>'}</ul></section>
       <section class="sec why">
-        <div><h3>사람을 먼저 봅니다</h3><p>무엇을 공부했고, 무슨 일을 하고, 무엇에 빠져 있는지 알고 나서 고릅니다.</p></div>
-        <div><h3>직접 가 본 곳만 있습니다</h3><p>협찬이나 광고로 넣은 곳은 없습니다. 좋아하는 이유를 그 사람의 말로 적습니다.</p></div>
+        <div><h3>취향만 봅니다</h3><p>얼굴도, 본명도, 팔로워 수도 없습니다. 이 사람의 취향을 믿을 만한 이유만 적혀 있습니다.</p></div>
+        <div><h3>직접 겪은 것만 있습니다</h3><p>협찬이나 광고로 넣은 것은 없습니다. 좋아하는 이유를 그 사람의 말로 적습니다.</p></div>
         <div><h3>친구에게만 하던 말까지</h3><p>무엇을 시키고 언제 가야 하는지, 아는 사이라서 해 주는 얘기가 함께 옵니다.</p></div>
       </section>
       <section class="call"><img src="images/flower.webp" alt=""><div><h2>친구들이 늘 당신에게 묻는 것이 있다면</h2><a class="btn" href="#join">함께하기</a></div></section>`;
   }
 
-  const items = list => `<ol class="items">${list.map(i => `<li><div><p class="area">${esc(i.area)}</p><h3>${esc(i.name)}</h3></div><p class="pre">${esc(i.why)}</p>
+  /* 날이 바뀌는 자리에만 제목을 넣습니다 */
+  const dayOf = (list, n) => list[n].day && list[n].day !== list[n - 1]?.day ? `<h3 class="day">${esc(list[n].day)}</h3>` : '';
+  const stops = list => `<ol class="stops">${list.map((i, n) => `<li>${dayOf(list, n)}<strong>${esc(i.name)}</strong>${i.note ? `<span class="soft">${esc(i.note)}</span>` : ''}</li>`).join('')}</ol>`;
+  const items = list => `<ol class="items">${list.map((i, n) => `<li>${dayOf(list, n)}<div><p class="area">${esc(i.area)}</p><h3>${esc(i.name)}</h3>${i.note ? `<p class="soft">${esc(i.note)}</p>` : ''}</div><p class="pre">${esc(i.why)}</p>
     ${i.tip ? `<p class="tip pre">${esc(i.tip)}</p>` : ''}${safe(i.link) ? `<a class="go" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">지도나 홈페이지 보기</a>` : ''}</li>`).join('')}</ol>`;
-  const about = p => `${p.facts?.length ? `<h2>${esc(p.name)}, 이런 사람입니다</h2><ul class="facts">${p.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}`;
+  const about = p => `${p.facts?.length ? `<h2>왜 ${esc(p.name)}에게 묻냐면</h2><ul class="facts">${p.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}`;
 
   function person(p) {
     const k = p.pack, ready = k.count > 0, can = site.open && ready;
@@ -47,12 +50,12 @@
       <section class="read" id="pack">${ready ? `
         <h2>${esc(k.title)}</h2>${k.about ? `<p class="lead pre">${esc(k.about)}</p>` : ''}
         <p class="soft">${[k.fit && `이런 분께: ${esc(k.fit)}`, k.checked && `마지막으로 확인한 때: ${esc(k.checked)}`].filter(Boolean).join('<br>')}</p>
-        ${items(k.preview)}
-        <div class="buy"><h2>${k.count - k.preview.length}곳이 더 있습니다</h2><p class="price">${won(k.price)}</p>
+        ${k.stops ? stops(k.stops) : ''}${k.preview.length ? `${k.stops ? '<h2 style="margin-top:64px">한 곳만 미리 읽어 보세요</h2>' : ''}${items(k.preview)}` : ''}
+        <div class="buy"><h2>${k.stops ? '왜 거기였는지, 가면 무엇을 해야 하는지' : `${k.count - k.preview.length}곳이 더 있습니다`}</h2>${k.stops ? '<p>코스는 그대로 보여 드립니다. 고른 이유와 친구에게만 하는 말은 패키지 안에 있습니다.</p>' : ''}${k.price ? `<p class="price">${won(k.price)}</p>` : ''}
           ${can ? `<form id="order"><div class="two"><label for="o-name">입금자 이름<input id="o-name" required maxlength="30" autocomplete="name"></label>
             <label for="o-contact">연락처<input id="o-contact" required maxlength="80" autocomplete="tel"></label></div>
             <label class="check" for="o-agree"><input type="checkbox" id="o-agree" required><span>입금이 확인되면 전체 목록이 바로 열리고, 열린 뒤에는 단순 변심으로 환불되지 않는다는 점을 확인했습니다.</span></label>
-            <p class="err" role="alert"></p><button class="btn full">주문하고 계좌 보기</button></form>` : '<p>곧 판매를 시작합니다.</p>'}
+            <p class="err" role="alert"></p><button class="btn full">주문하고 계좌 보기</button></form>` : `<p class="price">${k.price ? '곧 판매를 시작합니다' : '이야기를 쓰는 중입니다'}</p>`}${preview && site.draft ? '<a class="btn" href="#write">내 이야기 이어 쓰기</a>' : ''}
         </div>` : `<h2>목록을 쓰는 중입니다</h2><p>${esc(p.name)}님이 직접 가 본 곳을 고르고 있습니다.</p>`}
       </section>
       <section class="sec"><a class="go" href="#people">다른 사람에게 물어보기</a></section>`;
@@ -78,14 +81,14 @@
   }
 
   function join() {
-    app.innerHTML = `<section class="hero"><div class="say"><h1>유명하지 않아도 됩니다</h1><p>팔로워 수는 묻지 않습니다. 친구들이 여행 전에, 약속 전에 늘 당신에게 먼저 물어본다면 그것으로 충분합니다.</p></div>${img('flower')}</section>
-      <section class="sec why"><div><h3>제품은 팔지 않습니다</h3><p>직접 가 보고 겪어 본 것의 목록만 팝니다.</p></div><div><h3>소개부터 함께 만듭니다</h3><p>당신이 어떤 사람인지가 상품의 절반입니다. 이야기를 듣고 함께 정리합니다.</p></div><div><h3>판매액의 80%를 드립니다</h3><p>결제 수수료는 저희가 부담합니다.</p></div></section>
+    app.innerHTML = `<section class="hero"><div class="say"><h1>자신을 알리지 않아도 됩니다</h1><p>얼굴도, 본명도, 직업도 밝히지 않아도 됩니다. 오래 좋아해 온 것이 있고 왜 좋은지 말할 수 있다면 그것으로 충분합니다.</p></div>${img('flower')}</section>
+      <section class="sec why"><div><h3>제품은 팔지 않습니다</h3><p>직접 가 보고 겪어 본 것의 목록만 팝니다.</p></div><div><h3>어디까지 말할지는 직접 정합니다</h3><p>별명으로 시작해도 됩니다. 정산에 필요한 정보는 저희만 알고 공개하지 않습니다.</p></div><div><h3>판매액의 80%를 드립니다</h3><p>결제 수수료는 저희가 부담합니다.</p></div></section>
       <section class="read"><h2>이야기를 들려주세요</h2><form id="apply">
         <label for="a-topic">친구들이 나에게 늘 묻는 것<input id="a-topic" required maxlength="30" placeholder="동네 빵집, 도쿄 숙소, 조용한 카페"></label>
-        <label for="a-name">이름<input id="a-name" required maxlength="40" autocomplete="name"></label>
+        <label for="a-name">부를 이름<input id="a-name" required maxlength="40"><small>별명이어도 됩니다</small></label>
         <label for="a-contact">연락받을 곳<input id="a-contact" required maxlength="100"></label>
-        <label for="a-link">나를 볼 수 있는 곳<input id="a-link" maxlength="300"><small>없으면 비워 두세요</small></label>
-        <label for="a-about">어쩌다 그걸 잘 알게 됐나요<textarea id="a-about" maxlength="1500"></textarea></label>
+        <label for="a-link">취향을 볼 수 있는 곳<input id="a-link" maxlength="300"><small>없으면 비워 두세요</small></label>
+        <label for="a-about">왜 그렇게 좋아하게 됐나요<textarea id="a-about" maxlength="1500"></textarea></label>
         <p class="err" role="alert"></p><button class="btn full">보내기</button></form></section>`;
     keepForm('#apply');
     $('#apply').addEventListener('submit', async e => {
@@ -99,32 +102,34 @@
   const drop = s => { try { localStorage.removeItem(s); } catch {} };
 
   /* 작성지: 지인이 받은 주소로 들어와 직접 씁니다. 쓰는 대로 저장됩니다 */
-  const DRAW = { chair: '의자', owl: '부엉이', cup: '찻잔', bowl: '밥그릇', rabbit: '토끼', bear: '곰', gull: '갈매기', snail: '달팽이', fox: '여우', flower: '꽃' };
-  const blank = () => ({ name: '', area: '', why: '', tip: '', link: '', open: false });
+  const DRAW = { chair: '의자', owl: '부엉이', cup: '찻잔', bowl: '밥그릇', rabbit: '토끼', bear: '곰', gull: '갈매기', snail: '달팽이', fox: '여우', flower: '꽃', tangerine: '귤' };
+  const blank = () => ({ day: '', note: '', name: '', area: '', why: '', tip: '', link: '', open: false });
   let leaving = null;
   async function write(t) {
     let d, saved = null, busy = false, dirty = false, wait, dead = false; const local = 'write-note';
     if (t && !preview) { app.innerHTML = '<section class="plain narrow"><p>작성지를 불러오는 중입니다</p></section>'; try { const r = await api('GET', 'api/write/' + t); d = r.draft; saved = r.saved; } catch (x) { return void ($('.plain').innerHTML = `<h1>작성지를 열 수 없습니다</h1><p>${esc(x.message)}</p>`); } }
-    else d = mem.get(local) || { name: '', topic: '', line: '', intro: '', facts: [], drawing: 'flower', pack: { title: '', about: '', fit: '', checked: '', price: 0, items: [] } };
+    else d = mem.get(local) || (site.draft && structuredClone(site.draft)) || { name: '', topic: '', line: '', intro: '', facts: [], drawing: 'flower', pack: { title: '', about: '', fit: '', checked: '', price: 0, items: [] } };
     const server = t && !preview; while (d.pack.items.length < 3) d.pack.items.push(blank());
     const f = (id, label, val, o = {}) => `<label for="w-${id}">${label}${o.area ? `<textarea id="w-${id}" data-f="${id}" maxlength="${o.max || 800}" placeholder="${esc(o.ex || '')}">${esc(val)}</textarea>` : `<input id="w-${id}" data-f="${id}" maxlength="${o.max || 80}" placeholder="${esc(o.ex || '')}" value="${esc(val)}"${o.num ? ' inputmode="numeric"' : ''}>`}${o.help ? `<small>${o.help}</small>` : ''}</label>`;
     const itemHtml = (i, n) => `<fieldset class="item"><header><h3>${n + 1}번째 장소</h3><button class="link" type="button" data-del="${n}">지우기</button></header>
       <div class="two">${f(`i.${n}.name`, '이름', i.name, { max: 60 })}${f(`i.${n}.area`, '지역', i.area, { max: 60, ex: '서울 연희동, 런던 킹스크로스' })}</div>
+      <div class="two">${f(`i.${n}.day`, '언제', i.day, { max: 40, ex: '첫째 날 오후. 코스가 아니면 비워 두세요' })}${f(`i.${n}.note`, '짧은 메모', i.note, { max: 60, ex: '빈티지숍, 첫 식사' })}</div>
       ${f(`i.${n}.why`, '왜 좋아하나요', i.why, { area: 1, ex: '언제 처음 갔는지, 누구와 갔는지, 왜 또 가는지' })}
       ${f(`i.${n}.tip`, '친구에게만 해 주는 말', i.tip, { area: 1, max: 500, ex: '꼭 시킬 것, 피할 시간, 앉을 자리' })}
       ${f(`i.${n}.link`, '지도나 홈페이지 주소', i.link, { max: 400, ex: 'https://' })}
       <label class="check" for="w-open${n}"><input type="checkbox" id="w-open${n}" data-open="${n}"${i.open ? ' checked' : ''}><span>사기 전에 미리 보여 줘도 되는 곳</span></label></fieldset>`;
     const drawItems = () => { $('#w-items').innerHTML = d.pack.items.map(itemHtml).join(''); };
     app.innerHTML = `<section class="plain narrow"><h1>친구에게 말하듯이 적어 주세요</h1><p>잘 쓴 글보다 평소 말투가 좋습니다. 카톡으로 친구에게 알려 줄 때처럼 쓰면 됩니다. 쓰는 대로 저장되니 여러 번 나눠 적어도 괜찮습니다.</p>
-      <div class="form"><div class="two">${f('name', '보여 줄 이름', d.name, { max: 20 })}${f('topic', '친구들이 나에게 늘 묻는 것', d.topic, { max: 14, ex: '맛집' })}</div>
-      ${f('line', '나를 한 줄로', d.line, { help: '예: 전시를 만드는 사람이 고른 식당' })}
-      ${f('facts', '나는 이런 사람', d.facts.join('\n'), { area: 1, max: 700, help: '한 줄에 하나씩. 공부한 것, 하는 일, 빠져 있는 것. 회사나 학교 이름은 밝혀도 괜찮을 때만 적어 주세요' })}
-      ${f('intro', '어쩌다 이걸 잘 알게 됐나요', d.intro, { area: 1, max: 600 })}
+      <div class="form"><div class="two">${f('name', '보여 줄 이름', d.name, { max: 20, help: '별명을 권합니다. 본명은 밝히지 않아도 됩니다' })}${f('topic', '친구들이 나에게 늘 묻는 것', d.topic, { max: 14, ex: '맛집' })}</div>
+      ${f('line', '내 취향을 한 줄로', d.line, { help: '예: 건축을 보러 떠나는 1박 2일' })}
+      ${f('facts', '내 취향을 믿어도 되는 이유', d.facts.join('\n'), { area: 1, max: 700, help: '한 줄에 하나씩. 얼마나 자주, 오래, 어떻게 좋아해 왔는지 적어 주세요. 직업이나 학교는 그걸 빼면 이 목록이 덜 믿길 때만 적으면 됩니다' })}
+      ${f('intro', '어쩌다 이걸 좋아하게 됐나요', d.intro, { area: 1, max: 600 })}
       <div><p style="font-weight:500">나와 어울리는 그림</p><div class="pick">${Object.entries(DRAW).map(([k, v]) => `<button type="button" data-draw="${k}" aria-label="${v}" aria-pressed="${k === d.drawing}"><img src="images/${k}.webp" alt=""></button>`).join('')}</div></div></div>
       <h2>목록</h2><div class="form">${f('p.title', '제목', d.pack.title, { max: 50, ex: '손님이 오면 데려가는 식당' })}
       ${f('p.about', '이 목록을 어떻게 골랐나요', d.pack.about, { area: 1 })}
       <div class="two">${f('p.fit', '어떤 사람에게 맞을까요', d.pack.fit, { max: 200 })}${f('p.checked', '마지막으로 가 본 때', d.pack.checked, { max: 40, ex: '2026년 12월' })}</div>
       ${f('p.price', '가격(원)', d.pack.price || '', { num: 1, max: 9, help: '정하기 어려우면 비워 두세요' })}
+      <label class="check" for="w-route"><input type="checkbox" id="w-route"${d.pack.route ? ' checked' : ''}><span>여행 코스입니다. 순서와 장소 이름, 짧은 메모는 사기 전에도 보여 줍니다</span></label>
       <div id="w-items"></div><button class="btn" type="button" data-add>장소 더하기</button>
       ${server ? `<label class="check" for="w-consent"><input type="checkbox" id="w-consent"${d.consent ? ' checked' : ''}><span>여기 적은 이름, 소개, 목록을 SUNFLECK에 공개하고 판매하는 데 동의합니다. 협찬받은 곳은 없습니다.</span></label>` : ''}</div>
       <div class="save"><span id="w-state" role="status">${server ? '저장되어 있습니다' : '이 기기에만 저장됩니다'}</span>${server ? '<button class="btn full" type="button" data-save>저장</button>' : '<button class="btn full" type="button" data-copy>적은 내용 복사</button>'}</div></section>`;
@@ -139,7 +144,7 @@
     const touch = () => { dirty = true; if (!server) return save(); state('쓰는 중'); clearTimeout(wait); wait = setTimeout(save, 1200); };
     const root = $('.plain');
     root.addEventListener('input', e => {
-      const el = e.target, k = el.dataset.f; if (el.id === 'w-consent') d.consent = el.checked; else if (el.dataset.open) d.pack.items[el.dataset.open].open = el.checked;
+      const el = e.target, k = el.dataset.f; if (el.id === 'w-consent') d.consent = el.checked; else if (el.id === 'w-route') d.pack.route = el.checked; else if (el.dataset.open) d.pack.items[el.dataset.open].open = el.checked;
       else if (k === 'facts') d.facts = el.value.split('\n').map(x => x.trim()).filter(Boolean); else if (k === 'p.price') d.pack.price = Number(el.value.replace(/\D/g, ''));
       else if (k?.startsWith('p.')) d.pack[k.slice(2)] = el.value; else if (k?.startsWith('i.')) { const [, n, key] = k.split('.'); d.pack.items[n][key] = el.value; } else if (k) d[k] = el.value; touch();
     });
@@ -150,7 +155,7 @@
       else if (x.del) { const i = d.pack.items[x.del]; if ((i.name || i.why || i.tip) && b.textContent === '지우기') return void (b.textContent = '정말 지우기'); d.pack.items.splice(x.del, 1); drawItems(); touch(); }
       else if ('save' in x) { dirty = true; save(); }
       else if ('copy' in x) copy([`이름: ${d.name}`, `주제: ${d.topic}`, `한 줄: ${d.line}`, `이런 사람:\n${d.facts.map(q => '- ' + q).join('\n')}`, `계기: ${d.intro}`, `그림: ${DRAW[d.drawing]}`, `\n제목: ${d.pack.title}`, `고른 기준: ${d.pack.about}`, `맞는 사람: ${d.pack.fit}`, `확인한 때: ${d.pack.checked}`, `가격: ${d.pack.price || ''}`,
-        ...d.pack.items.filter(i => i.name).map((i, n) => `\n${n + 1}. ${i.name} (${i.area})${i.open ? ' 미리보기' : ''}\n이유: ${i.why}\n친구에게만: ${i.tip}\n${i.link}`)].join('\n'));
+        ...d.pack.items.filter(i => i.name).map((i, n) => `\n${n + 1}. ${i.name} (${[i.day, i.area, i.note].filter(Boolean).join(', ')})${i.open ? ' 미리보기' : ''}\n이유: ${i.why}\n친구에게만: ${i.tip}\n${i.link}`)].join('\n'));
     });
     leaving = () => { if (dirty) save(); dead = true; };
     window.onbeforeunload = e => { if (server && (dirty || busy)) e.preventDefault(); };
