@@ -9,7 +9,7 @@ before(async () => {
 });
 after(() => { srv.kill(); fs.rmSync(dir, { recursive: true }); });
 const item = (n, open) => ({ name: '장소' + n, area: '동네', why: '이유' + n, tip: '비밀팁' + n, link: 'https://example.com/' + n, open });
-const draft = { name: '시험', topic: '빵', line: '한 줄', facts: ['하나', '둘'], consent: true, drawing: 'cup', pack: { title: '빵집', price: 9000, items: [item(1, true), item(2), item(3)] } };
+const draft = { name: '시험', topic: '빵', line: '한 줄', facts: ['하나', '둘'], consent: true, drawing: 'pear', pack: { title: '빵집', price: 9000, items: [item(1, true), item(2), item(3)] } };
 
 test('전체 판매 흐름', async () => {
   assert.equal((await call('GET', '/api/admin')).s, 401);
@@ -38,11 +38,11 @@ test('전체 판매 흐름', async () => {
   assert.equal((await call('GET', '/api/orders/' + o)).b.person, undefined);
 });
 test('코스 공개는 순서와 이름까지만 나간다', async () => {
-  const t = (await call('POST', '/api/admin/people', { slug: 'trip', name: '시험', topic: '산책' }, auth)).b.token, items = [1, 2, 3].map(n => ({ ...item(n, n === 1), day: '첫째 날', note: '메모' + n, taste: n > 1 ? '걷는 사람' : '' }));
+  const t = (await call('POST', '/api/admin/people', { slug: 'trip', name: '시험', topic: '산책' }, auth)).b.token, items = [1, 2, 3].map(n => ({ ...item(n, n === 1), day: '첫째 날', note: '메모' + n, taste: n > 1 ? '걷는 사람' : '', icon: n > 1 ? 'book' : 'x' }));
   await call('PUT', '/api/write/' + t, { saved: null, draft: { ...draft, pack: { ...draft.pack, route: true, items } } });
   const id = (await call('GET', '/api/admin', null, auth)).b.people.find(p => p.slug === 'trip').id; await call('POST', `/api/admin/people/${id}/publish`, {}, auth);
   const p = (await call('GET', '/api/home')).b.people.find(x => x.slug === 'trip'), raw = JSON.stringify(p);
-  assert.deepEqual(p.pack.stops[2], { day: '첫째 날', name: '장소3', note: '메모3', taste: '걷는 사람' }); assert.deepEqual(p.pack.tastes, ['걷는 사람']); assert.ok(!raw.includes('비밀팁2') && !raw.includes('이유3') && !raw.includes('example.com/2'));
+  assert.deepEqual(p.pack.stops[2], { day: '첫째 날', name: '장소3', note: '메모3', taste: '걷는 사람', icon: 'book' }); assert.equal(p.pack.stops[0].icon, ''); assert.deepEqual(p.pack.tastes, ['걷는 사람']); assert.ok(!raw.includes('비밀팁2') && !raw.includes('이유3') && !raw.includes('example.com/2'));
 });
 test('위험한 링크와 바깥 파일은 막힌다', async () => {
   const t = (await call('POST', '/api/admin/people', { slug: 'evil', name: 'a', topic: 'b' }, auth)).b.token;

@@ -25,17 +25,17 @@ const text = (v, max) => String(v ?? '').replace(/\r/g, '').trim().slice(0, max)
 const url = v => { v = text(v, 400); return /^https?:\/\//i.test(v) ? v : ''; };
 
 /* 작성지에서 받는 내용은 여기 적힌 항목만 저장됩니다 */
-const DRAWINGS = ['chair', 'owl', 'cup', 'bowl', 'rabbit', 'bear', 'gull', 'snail', 'fox', 'flower', 'tangerine'];
+const DRAWINGS = ['tangerine', 'pear', 'chestnut', 'fig', 'lemon', 'acorn', 'pea', 'plum'], ICONS = ['book', 'cup', 'bowl', 'house', 'moon', 'music', 'dress', 'frame', 'walk'];
 function cleanDraft(d = {}) {
   const p = d.pack || {};
   return {
-    name: text(d.name, 20), topic: text(d.topic, 14), drawing: DRAWINGS.includes(d.drawing) ? d.drawing : 'flower',
+    name: text(d.name, 20), topic: text(d.topic, 14), drawing: DRAWINGS.includes(d.drawing) ? d.drawing : 'tangerine',
     line: text(d.line, 80), intro: text(d.intro, 600), storyTitle: text(d.storyTitle, 50), story: text(d.story, 2500), unsaid: text(d.unsaid, 60), consent: d.consent === true,
     facts: (Array.isArray(d.facts) ? d.facts : []).slice(0, 8).map(f => text(f, 80)).filter(Boolean),
     pack: {
       title: text(p.title, 50), about: text(p.about, 800), fit: text(p.fit, 200), checked: text(p.checked, 40), route: p.route === true,
       price: Math.max(0, Math.min(1e6, Math.floor(Number(p.price) || 0))),
-      items: (Array.isArray(p.items) ? p.items : []).slice(0, 60).map(i => ({ day: text(i.day, 40), name: text(i.name, 60), note: text(i.note, 60), taste: text(i.taste, 60), area: text(i.area, 60), why: text(i.why, 800), tip: text(i.tip, 500), link: url(i.link), open: i.open === true }))
+      items: (Array.isArray(p.items) ? p.items : []).slice(0, 60).map(i => ({ day: text(i.day, 40), name: text(i.name, 60), note: text(i.note, 60), taste: text(i.taste, 60), icon: ICONS.includes(i.icon) ? i.icon : '', area: text(i.area, 60), why: text(i.why, 800), tip: text(i.tip, 500), link: url(i.link), open: i.open === true }))
         .filter(i => i.name || i.why || i.tip || i.note),
     },
   };
@@ -55,7 +55,7 @@ function missing(d) {
  * '이런 사람이라면' 문장은 고르는 데 필요하므로 언제나 나갑니다 */
 function publicView(row) {
   const { consent, pack, ...who } = JSON.parse(row.live), { items, ...rest } = pack;
-  return { slug: row.slug, ...who, pack: { ...rest, count: items.length, tastes: [...new Set(items.map(i => i.taste).filter(Boolean))], preview: items.filter(i => i.open).map(({ open, ...i }) => i), ...(rest.route && { stops: items.map(({ day, name, note, taste }) => ({ day, name, note, taste })) }) } };
+  return { slug: row.slug, ...who, pack: { ...rest, count: items.length, tastes: [...new Set(items.map(i => i.taste).filter(Boolean))], preview: items.filter(i => i.open).map(({ open, ...i }) => i), ...(rest.route && { stops: items.map(({ day, name, note, taste, icon }) => ({ day, name, note, taste, icon })) }) } };
 }
 const setting = k => db.prepare('SELECT v FROM settings WHERE k=?').get(k)?.v || '';
 const SETTINGS = ['bank', 'business', 'contact'];
@@ -148,7 +148,7 @@ const routes = {
 };
 const table = Object.entries(routes).map(([k, fn]) => { const [m, p] = k.split(' '); return [m, new RegExp('^' + p.replace(/:\w+/g, '([\\w-]+)') + '$'), fn]; });
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 const HEAD = {
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
   'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
@@ -171,7 +171,7 @@ const server = http.createServer(async (req, res) => {
     }
     const f = path.join(PUBLIC, p === '/' ? 'index.html' : p === '/admin' ? 'admin.html' : path.normalize(decodeURIComponent(p)));
     if (!f.startsWith(PUBLIC + path.sep) || !TYPES[path.extname(f)] || !fs.existsSync(f)) throw fail(404, '없는 주소입니다');
-    send(200, TYPES[path.extname(f)], fs.readFileSync(f), { 'Cache-Control': f.endsWith('.webp') ? 'max-age=86400' : 'no-cache' });
+    send(200, TYPES[path.extname(f)], fs.readFileSync(f), { 'Cache-Control': 'no-cache' });
   } catch (e) {
     if (!e.code || typeof e.code !== 'number') { console.error(e); return send(500, 'application/json; charset=utf-8', '{"error":"서버에 문제가 생겼습니다"}'); }
     send(e.code, 'application/json; charset=utf-8', JSON.stringify({ error: e.message }));
