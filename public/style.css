@@ -29,7 +29,7 @@ a { color: inherit; text-decoration: none; } button, input, textarea, select { f
 .hero .pic { height: min(62vh, 560px); } .hero .say { display: grid; gap: 28px; justify-items: start; } .hero p { max-width: 32em; font-size: 17px; }
 .sec { padding: var(--gap) var(--x) 0; }
 
-/* '맛집은 미연에게' */
+/* '맛집은 ○○에게' */
 .who li { border-top: 1px solid var(--line); } .who li:last-child { border-bottom: 1px solid var(--line); }
 .who a { display: grid; grid-template-columns: clamp(96px, 15vw, 190px) minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(16px, 4vw, 64px); align-items: center; padding-block: clamp(20px, 3vw, 40px); }
 .who .pic { aspect-ratio: 4/4.4; } .who strong, .big { font: 300 clamp(32px, 5.2vw, 72px)/1.25 var(--serif); letter-spacing: -.05em; }
