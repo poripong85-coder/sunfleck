@@ -1,0 +1,46 @@
+/* 작성 -> 공개 -> 주문 -> 입금 확인 -> 열람까지, 그리고 유료 글이 새지 않는지 확인합니다 */
+const { test, before, after } = require('node:test'), assert = require('node:assert'), { spawn } = require('node:child_process'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const PORT = 3900 + Math.floor(Math.random() * 90), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-')); let srv, auth;
+const call = async (m, u, b, h = {}) => { const r = await fetch(`http://localhost:${PORT}${u}`, { method: m, headers: { ...h }, body: b && JSON.stringify(b) }); return { s: r.status, b: await r.json().catch(() => null) }; };
+before(async () => {
+  srv = spawn('node', ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT, DATA_DIR: dir, ADMIN_PASSWORD: 'test-password-1' } });
+  await new Promise(ok => srv.stdout.on('data', ok));
+  auth = { authorization: 'Bearer ' + (await call('POST', '/api/login', { password: 'test-password-1' })).b.token };
+});
+after(() => { srv.kill(); fs.rmSync(dir, { recursive: true }); });
+const item = (n, open) => ({ name: '장소' + n, area: '동네', why: '이유' + n, tip: '비밀팁' + n, link: 'https://example.com/' + n, open });
+const draft = { name: '시험', topic: '빵', line: '한 줄', facts: ['하나', '둘'], consent: true, drawing: 'cup', pack: { title: '빵집', price: 9000, items: [item(1, true), item(2), item(3)] } };
+
+test('전체 판매 흐름', async () => {
+  assert.equal((await call('GET', '/api/admin')).s, 401);
+  assert.equal((await call('POST', '/api/login', { password: 'x' })).s, 401);
+  const t = (await call('POST', '/api/admin/people', { slug: 'bread', name: '시험', topic: '빵' }, auth)).b.token;
+  assert.equal((await call('POST', '/api/admin/people/1/publish', {}, auth)).s, 400);
+  const w = await call('PUT', '/api/write/' + t, { draft, saved: null }); assert.deepEqual(w.b.missing, []);
+  assert.equal((await call('PUT', '/api/write/' + t, { draft, saved: null })).s, 409);
+  assert.equal((await call('GET', '/api/home')).b.people.length, 0);
+  assert.equal((await call('POST', '/api/admin/people/1/publish', {}, auth)).s, 200);
+  const home = await call('GET', '/api/home'), raw = JSON.stringify(home.b);
+  assert.equal(home.b.people[0].pack.count, 3); assert.ok(raw.includes('비밀팁1')); assert.ok(!raw.includes('비밀팁2') && !raw.includes('장소3') && !raw.includes(t));
+  const order = { slug: 'bread', name: '홍', contact: '010', agree: true, amount: 9000 };
+  assert.equal((await call('POST', '/api/orders', order)).s, 409);
+  await call('PUT', '/api/admin/settings', { bank: '은행 1', business: '상호', contact: 'a@b.c' }, auth);
+  assert.equal((await call('POST', '/api/orders', { ...order, agree: false })).s, 400);
+  assert.equal((await call('POST', '/api/orders', { ...order, amount: 1 })).s, 409);
+  const o = (await call('POST', '/api/orders', order)).b.token;
+  const wait = await call('GET', '/api/orders/' + o); assert.equal(wait.b.status, 'waiting'); assert.equal(wait.b.person, undefined); assert.equal(wait.b.bank, '은행 1');
+  assert.equal((await call('POST', '/api/admin/orders/1/paid', {})).s, 401);
+  assert.equal((await call('POST', '/api/admin/orders/1/paid', {}, auth)).s, 200);
+  await call('POST', '/api/admin/people/1/hide', {}, auth);
+  const paid = await call('GET', '/api/orders/' + o); assert.equal(paid.b.person.pack.items[2].tip, '비밀팁3');
+  assert.equal((await call('GET', '/api/home')).b.people.length, 0);
+  assert.equal((await call('POST', '/api/admin/orders/1/cancelled', {}, auth)).s, 200);
+  assert.equal((await call('GET', '/api/orders/' + o)).b.person, undefined);
+});
+test('위험한 링크와 바깥 파일은 막힌다', async () => {
+  const t = (await call('POST', '/api/admin/people', { slug: 'evil', name: 'a', topic: 'b' }, auth)).b.token;
+  await call('PUT', '/api/write/' + t, { saved: null, draft: { ...draft, pack: { ...draft.pack, items: [{ name: 'x', why: 'y', link: 'javascript:alert(1)' }] } } });
+  assert.equal((await call('GET', '/api/write/' + t)).b.draft.pack.items[0].link, '');
+  for (const u of ['/..%2fserver.js', '/%2e%2e/server.js', '/data/sunfleck.db']) assert.equal((await call('GET', u)).s, 404);
+  assert.equal((await call('POST', '/api/applies', { topic: '차', name: '가', contact: '나' })).s, 200);
+});

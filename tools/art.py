@@ -1,14 +1,14 @@
 """images/ 의 목탄 그림과 종이 결을 그립니다. 좌표는 가로 100 x 세로 125.
 준비: pip install numpy scipy pillow
 실행: python tools/art.py          (전부)
-      python tools/art.py sea tea  (고른 것만)
+      python tools/art.py cup owl  (고른 것만)
 """
 import sys, os, math, numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter as G
 from multiprocessing import Pool
 K, W, H = 10.8, 1080, 1350
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'images')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'images')
 INK = (43, 38, 35)
 
 class Charcoal:
@@ -64,51 +64,56 @@ class Charcoal:
 
 # 그림마다 주인공 하나, 꼭 필요한 선만
 B = 1.6
-def ridge(s):                       # 한 번에 그은 능선, 나무 한 그루
-    s.line([(5,88),(17,69),(32,62),(46,72),(54,80),(65,72),(76,70),(87,77),(96,88)], w=B, p=.88)
-    s.line([(32,61),(32,50)], w=B); s.rub(s.oval(32,43,7.4,7), p=.68, ang=-.5, soft=6)
-def vinyl(s):                       # 깨어 있는 토끼
+def rabbit(s):                       # 깨어 있는 토끼
     s.line([(33,92),(27,80),(30,67),(39,60),(35,42),(37,28),(43,31),(46,45),(47,58)], w=B, p=.86)
     s.line([(53,58),(55,44),(60,29),(66,30),(65,45),(61,60),(70,68),(73,80),(67,92)], w=B, p=.8)
     s.dot(41,76,1.9); s.dot(59,76,1.9); s.dot(50,82,1.3)
-def fruit(s):                       # 감 하나
-    s.line([(44,58),(29,60),(23,74),(29,90),(48,95)], w=B, p=.86); s.line([(56,58),(71,60),(77,75),(70,90),(54,95)], w=B, p=.78)
-    for X, Y in ((-11,2),(-4.6,7.4),(4.6,7.6),(11,1.8)): s.line([(50,57),(50+X*.6,57+Y*.45),(50+X,57+Y)], w=3.2, p=.95)
-    s.line([(50,57),(50.8,48)], w=B, p=.9)
-def stairs(s):                      # 두 칸, 달팽이
+def snail(s):                      # 두 칸, 달팽이
     s.line([(8,100),(8.4,82),(58,81.4),(58.3,63),(94,62.4)], w=B, p=.86, straight=True)
     s.line([(29+.78*t*math.cos(t+.2), 67.6+.76*t*math.sin(t+.2)) for t in np.linspace(1, 14.2, 44)], w=1.35, p=.84)
     s.line([(18,79),(42,79),(48,74),(48.6,66)], w=B, p=.86); s.dot(48.7,63.4,1.3)
-def dinner(s):                      # 곰과 밥그릇
+def bear(s):                      # 곰과 밥그릇
     s.line([(29,71),(26,59),(30,47),(27,38),(34,33),(41,39),(50,37.6),(59,39),(66,33),(73,38),(70,47),(74,59),(71,71)], w=B, p=.86)
     s.dot(41,54,1.8); s.dot(59,54,1.8); s.rub(s.oval(50,61.5,3.6,2.4), p=.95, soft=3)
     s.line([(24,77),(76,76.6)], w=B, p=.92); s.line([(27,78),(33,92),(43,98),(57,98),(67,92),(73,78)], w=B, p=.8)
-def speaker(s):                     # 상자와 동그라미
-    s.line([(28,34),(72,33.6)], w=B, straight=True, p=.88); s.line([(28,35.6),(28.6,97)], w=B, straight=True); s.line([(72.2,35.4),(71.6,97)], w=B, straight=True, p=.72); s.line([(27,98.4),(73,98.6)], w=2, straight=True, p=.92)
-    s.rub(s.oval(50,76,14,13.6,w=.02), p=.64, ang=.4, soft=6); s.dot(50,48,3)
-def sea(s):                         # 수평선과 갈매기
+def gull(s):                         # 수평선과 갈매기
     s.line([(3,76),(31,75.6)], w=B, straight=True, p=.8); s.line([(75,75.6),(97,76)], w=B, straight=True, p=.72)
     s.line([(45,66),(46,55),(40,50),(34,55),(34,67),(39,81),(52,87),(66,80),(76,65)], w=B, p=.86); s.line([(45,66),(57,71),(76,65)], w=B, p=.78)
     s.dot(40,57,1.4); s.line([(33.6,59.6),(25.6,62.4)], w=2.4, p=.92); s.line([(47,88),(46.6,100)], w=1.4); s.line([(56,87),(56.4,100)], w=1.4)
-def tea(s):                         # 잔 하나, 김 한 줄
+def cup(s):                         # 잔 하나, 김 한 줄
     s.line([(24,66),(76,65.6)], w=B, straight=True, p=.9); s.line([(25,67.4),(29,84),(39,95),(61,95),(71,84),(75,67.4)], w=B, p=.82); s.line([(76,70),(86,69),(87.6,78),(81,84),(72.6,83)], w=B, p=.78)
     s.line([(49,57),(52.6,50),(46,43),(50,34)], w=B, p=.66)
-def books(s):                       # 책 위에서 자는 여우
+def fox(s):                       # 책 위에서 자는 여우
     s.line([(12,84),(88,83.6)], w=B, straight=True, p=.9); s.rub([(14,85),(86,85),(86,96),(14,96)], p=.62, ang=.03, soft=5, smooth=False); s.line([(12,97.4),(88,97)], w=B, straight=True, p=.86)
     s.line([(22,71),(21,55),(29,62),(38,62),(46,55),(45,71),(40,79),(33,82),(26,79),(22,71)], w=B, p=.86)
     s.line([(28,71),(30,72.6),(32,71)], w=1.2); s.line([(36,71),(38,72.6),(40,71)], w=1.2); s.dot(34,77,1.4)
     s.line([(48,64),(60,59),(73,65),(79,81)], w=B, p=.8)
-def garden(s):                      # 꽃 한 송이
-    s.line([(50,89.4),(50.6,107.4)], w=B, p=.86); s.line([(50.4,105),(41,96)], w=B); s.line([(50.6,103),(60,94)], w=B, p=.74)
+def flower(s):                      # 꽃 한 송이
+    s.line([(50,66),(50.8,103)], w=B, p=.86); s.line([(50.6,94),(36,80)], w=B); s.line([(50.8,90),(65,75)], w=B, p=.74)
     for i in range(5):
-        t = i * 1.257 - 1.57; s.ring(s.oval(50+math.cos(t)*7, 77+math.sin(t)*7, 4.6, 4.3), 1, w=1.4)
-    s.dot(50, 77, 2.4)
+        t = i * 1.257 - 1.57; s.ring(s.oval(50+math.cos(t)*11, 47+math.sin(t)*11, 7.2, 6.8), 1, w=B)
+    s.dot(50, 47, 3.4)
+def chair(s):                       # 의자
+    s.line([(33,30),(34,72)], w=B, p=.86); s.line([(33,31),(49,27),(66,31)], w=B, p=.9); s.line([(66.4,32),(66,71)], w=B, p=.76)
+    s.rub([(36,38),(63,38),(63,54),(36,54)], p=.6, ang=.05, soft=6, smooth=False)
+    s.line([(29,73),(71,72.4)], w=2.2, p=.92, straight=True); s.line([(32,75),(28.4,103)], w=B); s.line([(68,74.6),(72,103)], w=B, p=.8)
+def owl(s):                         # 부엉이
+    s.line([(30,96),(26,74),(28,52),(29,36),(40,44),(50,45),(60,44),(71,36),(72,52),(74,74),(70,96)], w=B, p=.86)
+    s.ring(s.oval(41,57,6.6,6.4,w=.02), 2, w=1.3); s.ring(s.oval(59,57,6.6,6.4,w=.02), 2, w=1.3); s.dot(41.6,57,2.2); s.dot(58.4,57,2.2)
+    s.line([(48,64),(50,69),(52,64)], w=1.5, straight=True, p=.92); s.line([(20,98),(80,97.6)], w=2, p=.92, straight=True)
+    s.rub([(40,78),(60,78),(57,92),(43,92)], p=.42, soft=12)
+def bowl(s):                        # 밥 한 그릇
+    s.line([(23,68),(77,67.6)], w=B, straight=True, p=.9); s.line([(25,69.4),(31,86),(41,95),(59,95),(69,86),(75,69.4)], w=B, p=.82)
+    s.line([(31,66),(39,57),(50,54.6),(61,57),(69,66)], w=B, p=.74); s.line([(18,103),(80,100)], w=1.5, straight=True, p=.86)
+def note(s):                        # 친구가 건넨 쪽지
+    s.line([(22,34),(23,98)], w=B, p=.86, straight=True); s.line([(22,33.4),(63,31.6)], w=B, straight=True, p=.9); s.line([(63,31.6),(78,46.6),(78.4,97)], w=B, straight=True, p=.8); s.line([(22.6,99),(79,98)], w=2, straight=True, p=.92)
+    s.rub([(63.6,33),(77,46.6),(63.8,46.4)], p=.66, ang=.7, soft=4, smooth=False)
+    s.line([(32,57),(41,55.6),(50,57.4),(60,55.8),(67,57)], w=1.5, p=.86); s.line([(32,69),(43,67.4),(54,69.4),(68,67.8)], w=1.5, p=.78); s.line([(32,81),(40,79.4),(49,81)], w=1.5, p=.86)
 
-ALL = [ridge, vinyl, fruit, stairs, dinner, speaker, sea, tea, books, garden]
+ALL = [note, chair, owl, cup, bowl, rabbit, bear, gull, snail, fox, flower]
 def run(i):
     s = Charcoal(i + 7); ALL[i](s); n = ALL[i].__name__
     im = Image.fromarray(np.dstack([np.full((H, W), c) for c in INK] + [s.a * 255]).round().astype('uint8'), 'RGBA')
-    if n == 'garden': im = im.crop((0, 680, 1080, 1180))
     im.save(f'{OUT}/{n}.webp', quality=80, alpha_quality=80, method=4)
 def paper():
     """이어 붙여도 티 나지 않는 종이 결 (색은 styles.css 의 --bg 와 같은 계열)"""
