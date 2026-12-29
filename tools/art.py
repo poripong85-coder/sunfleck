@@ -109,12 +109,17 @@ def tangerine(s):                   # 귤 하나
     s.ring(s.oval(50,66,23,21.5,w=.018), 2, w=B); s.line([(50,44.6),(51,38)], w=B, p=.9)
     s.line([(51,39),(57,31),(68,31),(62,39),(51,39.6)], w=B, p=.84); s.dot(42.6,63,1.8); s.dot(57.4,63,1.8); s.line([(44,71),(50,75),(56,71)], w=B, p=.86)
     s.line([(43,88),(42.4,99),(38.6,99.4)], w=B, p=.84); s.line([(57,88),(57.6,99),(61.4,99.4)], w=B, p=.8); s.line([(27,66),(18,60)], w=B, p=.8); s.line([(73,66),(82,59)], w=B, p=.84)
+def back(s):                        # 등을 보이고 몰두하는 사람
+    H = [(38,44),(39,33),(50,28),(61,33),(62,44),(63,53),(50,56),(37,53)]
+    s.ring(H, 2, w=B); s.rub(H, p=.6, ang=1.4, soft=5)
+    s.line([(41,56),(33,61),(28,72),(27,87)], w=B, p=.86); s.line([(59,56),(67,61),(72,72),(73,87)], w=B, p=.8)
+    s.line([(8,89),(92,88.4)], w=2.2, p=.92, straight=True); s.line([(18,91),(17,110)], w=B, p=.8); s.line([(82,91),(83,110)], w=B, p=.86)
 def note(s):                        # 친구가 건넨 쪽지
     s.line([(22,34),(23,98)], w=B, p=.86, straight=True); s.line([(22,33.4),(63,31.6)], w=B, straight=True, p=.9); s.line([(63,31.6),(78,46.6),(78.4,97)], w=B, straight=True, p=.8); s.line([(22.6,99),(79,98)], w=2, straight=True, p=.92)
     s.rub([(63.6,33),(77,46.6),(63.8,46.4)], p=.66, ang=.7, soft=4, smooth=False)
     s.line([(32,57),(41,55.6),(50,57.4),(60,55.8),(67,57)], w=1.5, p=.86); s.line([(32,69),(43,67.4),(54,69.4),(68,67.8)], w=1.5, p=.78); s.line([(32,81),(40,79.4),(49,81)], w=1.5, p=.86)
 
-ALL = [note, chair, owl, cup, bowl, rabbit, bear, gull, snail, fox, flower, tangerine]
+ALL = [note, chair, owl, cup, bowl, rabbit, bear, gull, snail, fox, flower, tangerine, back]
 def run(i):
     s = Charcoal(i + 7); ALL[i](s); n = ALL[i].__name__
     im = Image.fromarray(np.dstack([np.full((H, W), c) for c in INK] + [s.a * 255]).round().astype('uint8'), 'RGBA')

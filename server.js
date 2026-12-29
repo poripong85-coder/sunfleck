@@ -30,12 +30,12 @@ function cleanDraft(d = {}) {
   const p = d.pack || {};
   return {
     name: text(d.name, 20), topic: text(d.topic, 14), drawing: DRAWINGS.includes(d.drawing) ? d.drawing : 'flower',
-    line: text(d.line, 80), intro: text(d.intro, 600), consent: d.consent === true,
+    line: text(d.line, 80), intro: text(d.intro, 600), storyTitle: text(d.storyTitle, 50), story: text(d.story, 2500), unsaid: text(d.unsaid, 60), consent: d.consent === true,
     facts: (Array.isArray(d.facts) ? d.facts : []).slice(0, 8).map(f => text(f, 80)).filter(Boolean),
     pack: {
       title: text(p.title, 50), about: text(p.about, 800), fit: text(p.fit, 200), checked: text(p.checked, 40), route: p.route === true,
       price: Math.max(0, Math.min(1e6, Math.floor(Number(p.price) || 0))),
-      items: (Array.isArray(p.items) ? p.items : []).slice(0, 60).map(i => ({ day: text(i.day, 40), name: text(i.name, 60), note: text(i.note, 60), area: text(i.area, 60), why: text(i.why, 800), tip: text(i.tip, 500), link: url(i.link), open: i.open === true }))
+      items: (Array.isArray(p.items) ? p.items : []).slice(0, 60).map(i => ({ day: text(i.day, 40), name: text(i.name, 60), note: text(i.note, 60), taste: text(i.taste, 60), area: text(i.area, 60), why: text(i.why, 800), tip: text(i.tip, 500), link: url(i.link), open: i.open === true }))
         .filter(i => i.name || i.why || i.tip || i.note),
     },
   };
@@ -44,17 +44,18 @@ function cleanDraft(d = {}) {
 function missing(d) {
   const m = [], i = d.pack.items;
   if (!d.name) m.push('이름'); if (!d.topic) m.push('주제'); if (!d.line) m.push('한 줄 소개');
-  if (d.facts.length < 2) m.push('취향을 믿을 이유 두 줄 이상');
+  if (!d.story && d.facts.length < 2) m.push('취향을 믿게 하는 이야기(또는 이유 두 줄)');
   if (!d.pack.title) m.push('패키지 제목'); if (d.pack.price < 1000) m.push('가격(1,000원 이상)');
   if (i.length < 3) m.push('항목 세 개 이상'); if (i.some(x => !x.name || !x.why)) m.push('모든 항목의 이름과 이유');
   if (!i.some(x => x.open)) m.push('미리 보여 줄 항목 하나'); if (i.length && i.every(x => x.open)) m.push('유료로 남길 항목');
   if (!d.consent) m.push('본인의 공개 동의');
   return m;
 }
-/* 손님에게 나가는 모습. 유료 항목은 개수만, 코스 공개(route)를 고르면 순서와 이름까지만 나갑니다 */
+/* 손님에게 나가는 모습. 유료 항목은 개수만, 코스 공개(route)를 고르면 순서와 이름까지만 나갑니다.
+ * '이런 사람이라면' 문장은 고르는 데 필요하므로 언제나 나갑니다 */
 function publicView(row) {
   const { consent, pack, ...who } = JSON.parse(row.live), { items, ...rest } = pack;
-  return { slug: row.slug, ...who, pack: { ...rest, count: items.length, preview: items.filter(i => i.open).map(({ open, ...i }) => i), ...(rest.route && { stops: items.map(({ day, name, note }) => ({ day, name, note })) }) } };
+  return { slug: row.slug, ...who, pack: { ...rest, count: items.length, tastes: [...new Set(items.map(i => i.taste).filter(Boolean))], preview: items.filter(i => i.open).map(({ open, ...i }) => i), ...(rest.route && { stops: items.map(({ day, name, note, taste }) => ({ day, name, note, taste })) }) } };
 }
 const setting = k => db.prepare('SELECT v FROM settings WHERE k=?').get(k)?.v || '';
 const SETTINGS = ['bank', 'business', 'contact'];
