@@ -21,6 +21,8 @@
 
   function home() {
     app.innerHTML = cover('좋은 취향은 대개 조용합니다.', Art.trio(), '<p>자신을 알리는 데는 관심이 없고, 좋아하는 것에 오래 몰두해 온 사람들이 있어요. 그런 사람이 친구에게만 알려 주던 것을 여기서 삽니다.</p>', 'wide') + `
+      <section class="slide">${pic(Art.person('tangerine', 'think'))}<h2>귤의 선물들.</h2><p>귤과 결이 닮은 사람이라면 좋아할 만한 것들을 골랐어요. 오늘 마음에 맞는 상자를 열고, 하나만 가져가세요.</p>
+        <ul class="tastes">${GIFTS.boxes.map(b => `<li><a class="go" href="#gifts-${b.id}">${esc(b.title)}</a></li>`).join('')}</ul></section>
       <div id="s-people">${site.people.map(p => `<section class="slide">${pic(Art.person(p.drawing, 'think'))}<h2>${headline(p)}.</h2><p>${esc(p.line)}</p>
         ${p.pack.tastes?.length ? `<ul class="tastes">${tastes(p)}</ul><p>이런 사람이라면 좋아할 만한 ${p.pack.count}곳이에요.${p.pack.price ? ' ' + won(p.pack.price) : ''}</p>` : `<p class="soft">${p.pack.count ? `${esc(p.pack.title)}, ${won(p.pack.price)}` : '목록을 쓰는 중이에요'}</p>`}
         <a class="btn" href="#${esc(p.slug)}">${esc(p.name)} 이야기 읽기</a></section>`).join('') || '<section class="slide"><p>첫 번째 사람들이 이야기를 쓰고 있어요.</p></section>'}</div>
@@ -39,6 +41,22 @@
   const story = p => p.story ? `<section class="read story">${pic(Art.person(p.drawing, 'write'))}<h2>${esc(p.storyTitle)}</h2><p class="lead pre">${esc(p.story)}</p></section>` : '';
   /* 이런 사람이라면: 업종이 아니라 읽는 사람을 기준으로 묶습니다 */
   const groups = k => k.tastes?.length ? `<p class="ask">이런 사람이라면</p><ul class="groups">${k.tastes.map(t => { const g = (k.stops || []).filter(i => i.taste === t); return `<li>${Art.icon(g.find(i => i.mark)?.mark || g.find(i => i.icon)?.icon)}<h3>${esc(t)}</h3>${g.length ? `<p>${g.map(i => `<span>${esc(i.name)}</span>`).join(' ')}</p>` : ''}</li>`; }).join('')}</ul>` : '';
+
+  /* 귤의 선물들: 상자마다 다섯 가지, 고른 하나만 펼쳐집니다 */
+  const gift = i => `<p class="soft">${esc(i.kind)}</p><h3>${esc(i.name)}</h3><p class="soft">${esc(i.meta)}</p><p class="lead pre">${esc(i.why)}</p>
+    ${i.own ? `<p class="hand pre">${esc(i.own)}</p>` : ''}<div class="tip"><strong>이렇게 풀어 보세요</strong><p>${esc(i.how)}</p></div>
+    ${i.note ? `<p class="soft">${esc(i.note)}</p>` : ''}${i.from ? `<p class="soft">함께 권한 곳: ${esc(i.from)}</p>` : ''}
+    <p class="acts">${safe(i.link) ? `<a class="go" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.label)}</a>` : ''}<button class="link" type="button" data-give="${i.id}">이 선물 건네기</button></p>`;
+  const found = id => { for (const b of GIFTS.boxes) { const i = b.items.find(x => x.id === id); if (i) return [b, i]; } };
+  function gifts(id) {
+    const hit = found(id);
+    app.innerHTML = cover('귤의 선물들.', Art.person('tangerine', 'think'), '<p>좋은 걸 많이 알려 드리는 대신, 마음마다 다섯 가지만 담았어요. 상자를 고르고 그중 하나만 가져가세요. 나머지는 다음에 열어도 돼요.</p>') +
+      GIFTS.boxes.map(b => { const on = hit?.[0] === b ? hit[1] : b.items[0]; return `<section class="read box" id="box-${b.id}"><div class="pic">${Art.person(b.drawing)}</div><h2>${esc(b.title)}</h2><p class="line">${esc(b.line)}</p>
+        <div class="five" role="group" aria-label="${esc(b.title)}의 선물 다섯 가지">${b.items.map(i => `<button type="button" data-gift="${i.id}" aria-pressed="${i === on}">${Art.icon(i.icon)}<span>${esc(i.name)}</span></button>`).join('')}</div>
+        <article class="gift" aria-live="polite">${gift(on)}</article></section>`; }).join('') + `
+      <section class="read end-note"><h2>고른 방법</h2><p>같은 마음에 어울리는 것만 모으고, 왜 어울리는지 적었어요. 책은 국내외 작은 서점들이 권한 목록도 함께 살폈어요. 광고나 협찬은 없어요. 여는 날과 시간은 ${GIFTS.checked}에 확인했어요.</p><p><a class="go" href="#people">사람들의 취향도 보기</a></p></section>`;
+    const el = hit ? $('#box-' + hit[0].id) : $('#box-' + CSS.escape(id)); return el;
+  }
 
   function person(p) {
     const k = p.pack, ready = k.count > 0, can = site.open && ready;
@@ -168,15 +186,18 @@
 
   function route() {
     leaving?.(); leaving = null; window.onbeforeunload = null;
-    const id = decodeURIComponent(location.hash.slice(1)), p = site.people.find(x => x.slug === id);
-    if (id.startsWith('order-')) order(id.slice(6)); else if (id === 'write' || id.startsWith('write-')) write(id.slice(6)); else if (id === 'join') join(); else if (p) person(p); else home();
-    document.title = p ? `${p.topic} ${p.name} | SUNFLECK` : 'SUNFLECK';
-    scrollTo(0, id === 'people' ? $('#s-people').offsetTop : 0);
+    const id = decodeURIComponent(location.hash.slice(1)), p = site.people.find(x => x.slug === id); let at;
+    if (id.startsWith('order-')) order(id.slice(6)); else if (id === 'write' || id.startsWith('write-')) write(id.slice(6)); else if (id === 'join') join(); else if (/^gifts?(-|$)/.test(id)) at = gifts(id.replace(/^gifts?-?/, '')); else if (p) person(p); else home();
+    document.title = p ? `${p.topic} ${p.name} | SUNFLECK` : /^gifts?(-|$)/.test(id) ? '귤의 선물들 | SUNFLECK' : 'SUNFLECK';
+    scrollTo(0, id === 'people' ? $('#s-people').offsetTop : at ? at.offsetTop : 0);
   }
   addEventListener('hashchange', route);
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (a && 'jump' in a.dataset) { e.preventDefault(); $('#pack').scrollIntoView(); } else if (a && a.hash === location.hash) { e.preventDefault(); route(); }
+    const g = e.target.closest('[data-gift]'), give = e.target.closest('[data-give]');
+    if (g) { const box = g.closest('.box'); box.querySelectorAll('[data-gift]').forEach(b => b.setAttribute('aria-pressed', b === g)); $('.gift', box).innerHTML = gift(found(g.dataset.gift)[1]); }
+    if (give) { const [b, i] = found(give.dataset.give); copy(`${b.title}, 당신에게 건네는 선물\n\n${i.name} (${i.meta})\n\n${i.why}\n\n이렇게 풀어 보세요. ${i.how}${i.note ? '\n\n' + i.note : ''}${preview ? '' : `\n\n${location.origin}${location.pathname}#gift-${i.id}`}`); }
     if (e.target.closest('[data-again]')) route(); if (e.target.closest('[data-copy-link]')) copy(location.href);
   });
   (async () => {

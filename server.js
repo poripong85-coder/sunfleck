@@ -25,7 +25,7 @@ const text = (v, max) => String(v ?? '').replace(/\r/g, '').trim().slice(0, max)
 const url = v => { v = text(v, 400); return /^https?:\/\//i.test(v) ? v : ''; };
 
 /* 작성지에서 받는 내용은 여기 적힌 항목만 저장됩니다 */
-const DRAWINGS = ['tangerine', 'pear', 'chestnut', 'fig', 'lemon', 'acorn', 'pea', 'plum'], ICONS = ['book', 'cup', 'bowl', 'house', 'moon', 'music', 'dress', 'frame', 'walk'];
+const DRAWINGS = ['tangerine', 'pear', 'chestnut', 'fig', 'lemon', 'acorn', 'pea', 'plum'], ICONS = ['book', 'cup', 'bowl', 'house', 'moon', 'music', 'dress', 'frame', 'walk', 'film', 'letter', 'hand'];
 function cleanDraft(d = {}) {
   const p = d.pack || {};
   return {
@@ -128,7 +128,7 @@ const routes = {
   'POST /api/admin/people': (req, b) => {
     admin(req); const slug = text(b.slug, 30).toLowerCase(), d = cleanDraft(b);
     if (!/^[a-z][a-z0-9-]+$/.test(slug)) throw fail(400, '주소는 영문 소문자로 적어 주세요');
-    if (/^(home|people|join|write|order|admin)(-|$)/.test(slug)) throw fail(400, '쓸 수 없는 주소입니다');
+    if (/^(home|people|gifts?|join|write|order|admin)(-|$)/.test(slug)) throw fail(400, '쓸 수 없는 주소입니다');
     if (!d.name || !d.topic) throw fail(400, '이름과 주제를 적어 주세요');
     if (db.prepare('SELECT 1 FROM people WHERE slug=?').get(slug)) throw fail(409, '이미 있는 주소입니다');
     d.consent = false; const t = token(); db.prepare('INSERT INTO people(slug,token,draft) VALUES(?,?,?)').run(slug, t, JSON.stringify(d)); return { token: t };

@@ -36,6 +36,9 @@ const Art = (() => {
     music: ['음악', '<path d="M18 35L18 12L38 8L38 31M18 35A5 4.4 0 1 1 17 32M38 31A5 4.4 0 1 1 37 28"/>'],
     dress: ['옷과 물건', '<path d="M24 19C24 14 30 15 29 10C28 6 20 6 20 11M24 19L44 32C46 35 44 37 41 37L7 37C4 37 2 35 4 32Z"/>'],
     frame: ['전시와 그림', '<path d="M7 11L41 10L42 38L8 39ZM13 33L21 22L28 30L32 26L37 32M31 17A2 2 0 1 0 31.1 17"/>'],
+    film: ['영화', '<path d="M7 19L41 18L42 40L8 41ZM7 19L6 12L39 6L40 12ZM15 10L18 17M25 8L28 15M20 25L20 35L30 30Z"/>'],
+    letter: ['편지', '<path d="M6 13L42 12L43 37L7 38ZM6 13L25 28L42 12"/>'],
+    hand: ['만들기', '<path d="M8 40L32 14M32 14C31 8 37 4 41 7C45 11 40 17 34 16ZM8 40C16 44 20 34 27 38C33 41 37 38 41 33"/>'],
     walk: ['산책', '<path d="M24 41C14 30 11 25 11 19C11 5 37 5 37 19C37 25 34 30 24 41ZM24 15A4 4 0 1 0 24.1 15"/>'],
   };
   return { KIND, ICON, trio, person: (k, pose = 'stand') => POSE[pose](k), icon: n => ICON[n] ? `<svg class="icon" viewBox="0 0 48 48" aria-hidden="true">${ICON[n][1]}</svg>` : '' };
