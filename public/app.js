@@ -183,7 +183,7 @@
       ${f('p.price', '가격(원)', d.pack.price || '', { num: 1, max: 9, help: '정하기 어려우면 비워 두세요' })}
       <label class="check" for="w-route"><input type="checkbox" id="w-route"${d.pack.route ? ' checked' : ''}><span>여행 코스입니다. 순서와 장소 이름, 짧은 메모는 사기 전에도 보여 줍니다</span></label>
       <div id="w-items"></div><button class="btn" type="button" data-add>장소 더하기</button>
-      ${server ? `<label class="check" for="w-consent"><input type="checkbox" id="w-consent"${d.consent ? ' checked' : ''}><span>여기 적은 이름, 소개, 목록을 SUNFLECK에 공개하고 판매하는 데 동의합니다. 협찬받은 곳은 없습니다.</span></label>` : ''}</div>
+      ${server ? `<label class="check" for="w-consent"><input type="checkbox" id="w-consent"${d.consent ? ' checked' : ''}><span>여기 적은 이름, 소개, 목록을 취향상점에 공개하고 판매하는 데 동의합니다. 협찬받은 곳은 없습니다.</span></label>` : ''}</div>
       <div class="save"><span id="w-state" role="status">${server ? '저장되어 있습니다' : '이 기기에만 저장됩니다'}</span>${server ? '<button class="btn full" type="button" data-save>저장</button>' : '<button class="btn full" type="button" data-copy>적은 내용 복사</button>'}</div></section>`;
     drawItems();
     const state = s => { const e = $('#w-state'); if (e && !dead) e.textContent = s; };
@@ -219,7 +219,7 @@
     leaving?.(); leaving = null; window.onbeforeunload = null;
     const id = decodeURIComponent(location.hash.slice(1)), p = site.people.find(x => x.slug === id); let at;
     if (id.startsWith('order-')) order(id.slice(6)); else if (id === 'write' || id.startsWith('write-')) write(id.slice(6)); else if (id === 'join') join(); else if (/^letter(-|$)/.test(id)) letter(); else if (/^gifts?(-|$)/.test(id)) at = gifts(id.replace(/^gifts?-?/, '')); else if (p) person(p); else home();
-    document.title = p ? `${p.topic} ${p.name} | SUNFLECK` : /^gifts?(-|$)/.test(id) ? '귤의 선물들 | SUNFLECK' : /^letter(-|$)/.test(id) ? '고민 편지 | SUNFLECK' : 'SUNFLECK';
+    document.title = p ? `${p.topic} ${p.name} | 취향상점` : /^gifts?(-|$)/.test(id) ? '귤의 선물들 | 취향상점' : /^letter(-|$)/.test(id) ? '고민 편지 | 취향상점' : '취향상점';
     scrollTo(0, id === 'people' ? $('#s-people').offsetTop : at ? at.offsetTop : 0);
   }
   addEventListener('hashchange', route);

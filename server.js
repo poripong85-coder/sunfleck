@@ -1,4 +1,4 @@
-/* SUNFLECK 서버. 외부 패키지 없이 Node 22.13 이상에서 동작합니다.
+/* 취향상점 서버. 외부 패키지 없이 Node 22.13 이상에서 동작합니다.
  * 실행: ADMIN_PASSWORD=비밀번호 node server.js
  * 사람 정보, 유료 글, 주문은 DATA_DIR 의 데이터베이스에만 있고 저장소에는 올라가지 않습니다. */
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
@@ -200,4 +200,4 @@ const server = http.createServer(async (req, res) => {
     send(e.code, 'application/json; charset=utf-8', JSON.stringify({ error: e.message }));
   }
 });
-server.listen(PORT, () => console.log('SUNFLECK http://localhost:' + PORT));
+server.listen(PORT, () => console.log('취향상점 http://localhost:' + PORT));
