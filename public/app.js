@@ -68,14 +68,14 @@
     app.innerHTML = `${cover('고민을 편지로 보내 주세요.', Art.person('tangerine', 'write'), `<p>먼저 겪어 본 사람이 한 사람에게만 답장을 써 드려요.</p>${list.length ? `<p class="price">답장 한 통에 ${won(price())}</p>` : ''}`)}
       ${list.length ? `<section class="read"><h2>이런 고민에 답할 수 있어요</h2><ul class="points">${list.map(x => `<li><h3>${esc(x.name)}</h3>${x.about ? `<p>${esc(x.about)}</p>` : ''}</li>`).join('')}</ul></section>` : ''}
       <section class="read"><h2>둘만 아는 편지예요</h2><div class="promise"><p>질문과 답장은 글이나 강의, 책 같은 다른 콘텐츠로 만들지 않아요. 받은 답장도 다른 곳에 올리거나 팔지 말아 주세요.</p><p>취향상점을 소개할 때만, 미리 동의한 분의 내용을 누구인지 알 수 없게 고쳐 쓸 수 있어요. 동의하지 않아도 답장은 똑같아요.</p><p>답장을 보낸 뒤에는 질문과 연락처를 지워요.</p></div></section>
-      ${list.length ? `<section class="read"><ul class="points"><li><h3>질문을 보내요</h3><p>지금 내는 돈은 없어요.</p></li><li><h3>읽고 나서 연락드려요</h3><p>답할 수 있는 고민인지 먼저 말씀드리고, 그때 입금 방법을 알려 드려요.</p></li><li><h3>입금한 뒤 7일 안에 답장이 가요</h3><p>겪어 본 만큼만 솔직하게 써요. 결과를 약속하거나, 지원서를 대신 써 드리지는 않아요.</p></li></ul></section>
+      ${list.length ? `<section class="read"><ul class="points"><li><h3>질문을 보내요</h3><p>지금 내는 돈은 없어요.</p></li><li><h3>읽고 나서 연락드려요</h3><p>답할 수 있는 고민인지 먼저 말씀드리고, 그때 입금 방법을 알려 드려요.</p></li><li><h3>입금한 뒤 7일 안에 답장이 가요</h3><p>겪어 본 만큼만 솔직하게 써요. 결과를 약속하거나, 지원서를 대신 써 드리지는 않아요.</p></li><li><h3>환불은 이렇게 해요</h3><p>답장을 쓰기 전에는 언제든 전액 돌려드려요. 답장을 받은 뒤에는 단순 변심으로 환불되지 않아요. 약속한 날까지 보내지 못하면 전액 돌려드려요.</p></li></ul></section>
       <section class="read"><h2>한 번에 고민 하나</h2><form id="letter">
         <fieldset class="topics"><legend>어떤 고민인가요?</legend>${list.map((x, n) => `<label for="l-t${n}"><input type="radio" name="topic" id="l-t${n}" value="${esc(x.name)}" required><span>${esc(x.name)}</span></label>`).join('')}</fieldset>
         <label for="l-now">지금 어떤 상황인가요?<textarea id="l-now" maxlength="1500" required></textarea><small>회사 이름이나 다른 사람의 이름, 회사의 비밀은 적지 않아도 돼요</small></label>
         <label for="l-ask">가장 궁금한 것 하나는 무엇인가요?<textarea id="l-ask" maxlength="500" required></textarea></label>
         <label for="l-tried">이미 해 봤거나 생각해 둔 방법이 있나요?<textarea id="l-tried" maxlength="1000"></textarea><small>없으면 비워 두세요</small></label>
         <div class="two"><label for="l-name">부를 이름<input id="l-name" required maxlength="40"><small>별명이어도 됩니다</small></label><label for="l-contact">연락받을 곳<input id="l-contact" required maxlength="100"><small>이메일이나 휴대폰 번호</small></label></div>
-        <label class="check" for="l-agree"><input type="checkbox" id="l-agree" required><span>적은 질문과 연락처를 답장을 쓰고 보내는 데 쓰는 것, 그리고 받은 답장을 다른 곳에 올리거나 팔지 않는 것에 동의해요.</span></label>
+        <label class="check" for="l-agree"><input type="checkbox" id="l-agree" required><span>적은 질문과 연락처를 답장을 쓰고 보내는 데 쓰는 것, 그리고 받은 답장을 다른 곳에 올리거나 팔지 않는 것, 위의 환불 기준에 동의해요.</span></label>
         <label class="check" for="l-share"><input type="checkbox" id="l-share"><span>선택: 취향상점을 소개할 때 내 질문과 답장을 누구인지 알 수 없게 고쳐서 써도 좋아요. 언제든 그만두라고 말할 수 있어요.</span></label>
         <p class="err" role="alert"></p><button class="btn full">보내기</button></form></section>` : '<section class="read"><p class="lead after">답장을 쓸 준비를 하고 있어요. 곧 열게요.</p></section>'}`;
     if (!list.length) return;
