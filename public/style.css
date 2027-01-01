@@ -68,6 +68,9 @@ textarea { min-height: 116px; resize: vertical; } input::placeholder, textarea::
 .box { max-width: 800px; scroll-margin-top: 64px; } .box > .pic { width: 150px; margin-bottom: 8px; } .box > h2 { margin-bottom: 8px; } .box .line { text-align: center; }
 .five { margin: 36px 0 20px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } .five button { padding: 18px 6px 14px; display: grid; justify-items: center; align-content: start; gap: 10px; border: 1.5px solid var(--line); border-radius: 18px; background: none; line-height: 1.4; font-size: 14.5px; } .five .icon { width: 36px; height: 36px; stroke-width: 2; } .five button[aria-pressed=true] { border-color: var(--ink); background: var(--card); }
 .gift { padding: clamp(28px, 5vw, 52px) clamp(20px, 6vw, 64px); border: 1.5px solid var(--ink); border-radius: 26px; background: var(--card); display: grid; gap: 14px; } .gift h3 { font-size: 32px; } .gift h3 + p { margin-top: -10px; } .gift .tip { padding: 14px 20px; border: 1.5px dashed #b99f82; border-radius: 16px; } .gift .tip strong { font: 400 22px/1.4 var(--hand); } .gift .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+.cover .price { font-size: 28px; }
+#ask-letter .buy { margin-top: 0; } #ask-letter .pic { width: 230px; margin: 0; }
+.picked { padding: 14px 20px; border: 1.5px dashed #b99f82; border-radius: 16px; }
 .end-note { text-align: center; } .end-note p + p { margin-top: 20px; }
 
 @media (max-width: 760px) {

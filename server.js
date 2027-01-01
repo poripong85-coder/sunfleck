@@ -16,6 +16,7 @@ db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS people(id INTEGER PRIMARY KEY, slug TEXT UNIQUE, token TEXT UNIQUE, draft TEXT NOT NULL, live TEXT, shown INTEGER DEFAULT 0, sort INTEGER DEFAULT 0, saved TEXT);
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, code TEXT UNIQUE, token TEXT UNIQUE, person INTEGER, title TEXT, amount INTEGER, name TEXT, contact TEXT, status TEXT DEFAULT 'waiting', created TEXT, paid TEXT);
 CREATE TABLE IF NOT EXISTS applies(id INTEGER PRIMARY KEY, data TEXT, created TEXT);
+CREATE TABLE IF NOT EXISTS letters(id INTEGER PRIMARY KEY, name TEXT, contact TEXT, answers TEXT, amount INTEGER, status TEXT DEFAULT 'new', created TEXT, paid TEXT, sent TEXT);
 CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);`);
 
 const now = () => new Date().toISOString();
@@ -58,7 +59,9 @@ function publicView(row) {
   return { slug: row.slug, ...who, pack: { ...rest, count: items.length, tastes: [...new Set(items.map(i => i.taste).filter(Boolean))], preview: items.filter(i => i.open).map(({ open, ...i }) => i), ...(rest.route && { stops: items.map(({ day, name, note, taste, icon }) => ({ day, name, note, taste, icon })) }) } };
 }
 const setting = k => db.prepare('SELECT v FROM settings WHERE k=?').get(k)?.v || '';
-const SETTINGS = ['bank', 'business', 'contact'];
+const SETTINGS = ['bank', 'business', 'contact', 'letterPrice'];
+/* 취향 편지 한 통 가격. 관리 화면에서 바꿀 수 있습니다 */
+const letterPrice = () => { const n = Math.floor(Number(setting('letterPrice').replace(/[,원\s]/g, ''))); return n >= 1000 && n <= 1e6 ? n : 29000; };
 const byToken = t => db.prepare('SELECT * FROM people WHERE token=?').get(String(t));
 
 /* 관리자 로그인은 서버가 꺼지면 풀립니다 */
@@ -78,7 +81,7 @@ function admin(req) {
 const routes = {
   'GET /api/home': () => ({
     people: db.prepare('SELECT * FROM people WHERE shown=1 AND live IS NOT NULL ORDER BY sort,id').all().map(publicView),
-    open: !!(setting('bank') && setting('business') && setting('contact')), business: setting('business'), contact: setting('contact'),
+    open: !!(setting('bank') && setting('business') && setting('contact')), business: setting('business'), contact: setting('contact'), letterPrice: letterPrice(),
   }),
   'POST /api/orders': (req, b) => {
     limit(req, 'order', 10);
@@ -106,6 +109,16 @@ const routes = {
     if (!d.topic || !d.name || !d.contact) throw fail(400, '주제, 이름, 연락처를 적어 주세요');
     db.prepare('INSERT INTO applies(data,created) VALUES(?,?)').run(JSON.stringify(d), now()); return { ok: true };
   },
+  /* 편지 신청: 돈은 받지 않고 답변만 받습니다. 읽고 나서 직접 연락해 입금을 안내합니다 */
+  'POST /api/letters': (req, b) => {
+    limit(req, 'letter', 5);
+    const name = text(b.name, 40), contact = text(b.contact, 100);
+    const a = { gift: text(b.gift, 80), weather: text(b.weather, 800), when: text(b.when, 800), loved: text(b.loved, 800), disliked: text(b.disliked, 800), after: text(b.after, 800), avoid: text(b.avoid, 400), share: b.share === true };
+    if (!name || !contact) throw fail(400, '부를 이름과 연락받을 곳을 적어 주세요');
+    if (!a.weather || !a.when || !a.loved) throw fail(400, '앞의 세 질문에 답해 주세요');
+    if (b.agree !== true) throw fail(400, '답변을 읽어도 되는지 동의해 주세요');
+    db.prepare('INSERT INTO letters(name,contact,answers,amount,created) VALUES(?,?,?,?,?)').run(name, contact, JSON.stringify(a), letterPrice(), now()); return { ok: true };
+  },
   'GET /api/write/:t': (req, b, t) => { const p = byToken(t); if (!p) throw fail(404, '작성지를 찾을 수 없습니다'); return { draft: JSON.parse(p.draft), saved: p.saved, live: !!p.live }; },
   'PUT /api/write/:t': (req, b, t) => {
     const p = byToken(t); if (!p) throw fail(404, '작성지를 찾을 수 없습니다');
@@ -122,13 +135,14 @@ const routes = {
       orders: db.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 500').all(),
       sales: db.prepare("SELECT person, COUNT(*) n, SUM(amount) sum FROM orders WHERE status='paid' GROUP BY person").all(),
       applies: db.prepare('SELECT * FROM applies ORDER BY id DESC LIMIT 200').all().map(a => ({ ...JSON.parse(a.data), created: a.created })),
+      letters: db.prepare('SELECT * FROM letters ORDER BY id DESC LIMIT 200').all().map(l => ({ ...l, answers: l.answers && JSON.parse(l.answers) })),
       settings: Object.fromEntries(SETTINGS.map(k => [k, setting(k)])),
     };
   },
   'POST /api/admin/people': (req, b) => {
     admin(req); const slug = text(b.slug, 30).toLowerCase(), d = cleanDraft(b);
     if (!/^[a-z][a-z0-9-]+$/.test(slug)) throw fail(400, '주소는 영문 소문자로 적어 주세요');
-    if (/^(home|people|gifts?|join|write|order|admin)(-|$)/.test(slug)) throw fail(400, '쓸 수 없는 주소입니다');
+    if (/^(home|people|gifts?|letter|join|write|order|admin)(-|$)/.test(slug)) throw fail(400, '쓸 수 없는 주소입니다');
     if (!d.name || !d.topic) throw fail(400, '이름과 주제를 적어 주세요');
     if (db.prepare('SELECT 1 FROM people WHERE slug=?').get(slug)) throw fail(409, '이미 있는 주소입니다');
     d.consent = false; const t = token(); db.prepare('INSERT INTO people(slug,token,draft) VALUES(?,?,?)').run(slug, t, JSON.stringify(d)); return { token: t };
@@ -143,6 +157,13 @@ const routes = {
     admin(req); const from = { paid: ['waiting'], cancelled: ['waiting', 'paid'] }[s]; if (!from) throw fail(404, '없는 주소입니다');
     const o = db.prepare('SELECT * FROM orders WHERE id=?').get(+id); if (!from.includes(o?.status)) throw fail(409, '이미 처리된 주문입니다');
     db.prepare('UPDATE orders SET status=?, paid=CASE WHEN ?=\'paid\' THEN ? ELSE paid END WHERE id=?').run(s, s, now(), o.id); return { ok: true };
+  },
+  'POST /api/admin/letters/:id/:s': (req, b, id, s) => {
+    admin(req); const from = { paid: ['new'], sent: ['paid'], cancelled: ['new', 'paid'], clear: ['sent', 'cancelled'] }[s]; if (!from) throw fail(404, '없는 주소입니다');
+    const l = db.prepare('SELECT * FROM letters WHERE id=?').get(+id); if (!from.includes(l?.status)) throw fail(409, '이미 처리된 신청입니다');
+    if (s === 'clear') db.prepare("UPDATE letters SET answers=NULL, contact='' WHERE id=?").run(l.id);   // 이름, 금액, 날짜만 남습니다
+    else db.prepare(`UPDATE letters SET status=?${s === 'cancelled' ? '' : `, ${s}=?`} WHERE id=?`).run(...(s === 'cancelled' ? [s, l.id] : [s, now(), l.id]));
+    return { ok: true };
   },
   'PUT /api/admin/settings': (req, b) => { admin(req); for (const k of SETTINGS) db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, text(b[k], 600)); return { ok: true }; },
 };

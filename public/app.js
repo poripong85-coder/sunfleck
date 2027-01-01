@@ -48,14 +48,43 @@
     ${i.note ? `<p class="soft">${esc(i.note)}</p>` : ''}${i.from ? `<p class="soft">함께 권한 곳: ${esc(i.from)}</p>` : ''}
     <p class="acts">${safe(i.link) ? `<a class="go" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.label)}</a>` : ''}<button class="link" type="button" data-give="${i.id}">이 선물 건네기</button></p>`;
   const found = id => { for (const b of GIFTS.boxes) { const i = b.items.find(x => x.id === id); if (i) return [b, i]; } };
+  const price = () => site.letterPrice || 29000;
   function gifts(id) {
     const hit = found(id);
     app.innerHTML = cover('귤의 선물들.', Art.person('tangerine', 'think'), '<p>좋은 걸 많이 알려 드리는 대신, 마음마다 다섯 가지만 담았어요. 상자를 고르고 그중 하나만 가져가세요. 나머지는 다음에 열어도 돼요.</p>') +
       GIFTS.boxes.map(b => { const on = hit?.[0] === b ? hit[1] : b.items[0]; return `<section class="read box" id="box-${b.id}"><div class="pic">${Art.person(b.drawing)}</div><h2>${esc(b.title)}</h2><p class="line">${esc(b.line)}</p>
         <div class="five" role="group" aria-label="${esc(b.title)}의 선물 다섯 가지">${b.items.map(i => `<button type="button" data-gift="${i.id}" aria-pressed="${i === on}">${Art.icon(i.icon)}<span>${esc(i.name)}</span></button>`).join('')}</div>
-        <article class="gift" aria-live="polite">${gift(on)}</article></section>`; }).join('') + `
+        <article class="gift" aria-live="polite">${gift(on)}</article><p class="after">이 중에 내 것이 없다면 <a class="go" data-letter href="#letter-${on.id}">나에게 맞춰 골라 달라고 하기</a></p></section>`; }).join('') + `
+      <section class="read" id="ask-letter"><div class="buy"><div class="pic">${Art.person('tangerine', 'write')}</div><h2>당신만을 위한 세 가지를 골라 드려요</h2><p>요즘 마음과 좋아하는 것을 적어 주시면 갈 곳, 들을 것, 읽거나 볼 것을 하나씩 골라, 왜 당신에게 이것인지 적은 편지로 보내 드려요.</p><p class="price">한 통에 ${won(price())}</p><a class="btn full" href="#letter">취향 편지 신청하기</a></div></section>
       <section class="read end-note"><h2>고른 방법</h2><p>같은 마음에 어울리는 것만 모으고, 왜 어울리는지 적었어요. 책은 국내외 작은 서점들이 권한 목록도 함께 살폈어요. 광고나 협찬은 없어요. 여는 날과 시간은 ${GIFTS.checked}에 확인했어요.</p><p><a class="go" href="#people">사람들의 취향도 보기</a></p></section>`;
     const el = hit ? $('#box-' + hit[0].id) : $('#box-' + CSS.escape(id)); return el;
+  }
+
+  /* 취향 편지 신청: 선물 상자에서 고른 것이 있으면 함께 전합니다 */
+  function letter(id) {
+    const hit = found(id), q = (n, t, need, small = '') => `<label for="l-${n}">${t}<textarea id="l-${n}" maxlength="800"${need ? ' required' : ''}></textarea>${small ? `<small>${small}</small>` : ''}</label>`;
+    app.innerHTML = `${cover('당신에게 편지를 쓸게요.', Art.person('tangerine', 'write'), `<p>많이 드리지 않아요. 갈 곳 하나, 들을 것 하나, 읽거나 볼 것 하나. 왜 당신에게 이것인지 이유를 함께 적어 보내 드려요.</p><p class="price">한 통에 ${won(price())}</p>`)}
+      <section class="read"><ul class="points"><li><h3>답을 적어 보내요</h3><p>지금 내는 돈은 없어요.</p></li><li><h3>읽고 나서 연락드려요</h3><p>쓸 수 있는 편지인지 먼저 말씀드리고, 그때 입금 방법을 알려 드려요. 한 번에 세 통까지만 써서 조금 기다리실 수 있어요.</p></li><li><h3>입금한 뒤 7일 안에 편지가 가요</h3><p>적어 주신 연락처로 보내 드려요.</p></li></ul></section>
+      <section class="read"><h2>편하게, 떠오르는 대로</h2><form id="letter">
+        ${hit ? `<p class="picked">선물 상자에서 <strong>${esc(hit[1].name)}</strong>에 마음이 갔다고 함께 전할게요. <a class="go" href="#letter">빼기</a></p>` : ''}
+        ${q('weather', '요즘 마음을 날씨로 말하면 어떤가요?', 1, '왜 그런지도 한두 줄 적어 주세요')}
+        ${q('when', '이 편지를 언제, 어디에서, 누구와 쓰고 싶나요?', 1, '쓸 수 있는 돈도 대략 알려 주세요')}
+        ${q('loved', '최근에 오래 마음에 남은 장소나 노래, 책이 있나요?', 1, '어떤 점이 좋았는지가 더 궁금해요')}
+        ${q('disliked', '남들은 다 좋다는데 나는 별로였던 것이 있나요?', 0, '없으면 비워 두세요')}
+        ${q('after', '편지대로 해 보고 난 뒤, 어떤 마음이면 좋겠나요?', 0, '없으면 비워 두세요')}
+        <label for="l-avoid">피해야 할 것이 있나요?<input id="l-avoid" maxlength="400"><small>못 먹는 것, 오래 걷기 어려운 점처럼 고를 때 알아야 할 것만 적어 주세요</small></label>
+        <div class="two"><label for="l-name">부를 이름<input id="l-name" required maxlength="40"><small>별명이어도 됩니다</small></label><label for="l-contact">연락받을 곳<input id="l-contact" required maxlength="100"><small>이메일이나 휴대폰 번호</small></label></div>
+        <label class="check" for="l-agree"><input type="checkbox" id="l-agree" required><span>적은 답변과 연락처를 편지를 쓰고 보내는 데 쓰는 것에 동의해요. 편지를 보낸 뒤에는 지워 드려요.</span></label>
+        <label class="check" for="l-share"><input type="checkbox" id="l-share"><span>누구인지 알 수 없게 고쳐서 이 편지를 다른 분들에게 보여도 좋아요. 선택이에요. 고르지 않아도 편지는 똑같아요.</span></label>
+        <p class="err" role="alert"></p><button class="btn full">보내기</button></form></section>`;
+    keepForm('#letter');
+    $('#letter').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target, err = $('.err', f), b = $('button', f), v = n => $('#l-' + n).value; err.textContent = '';
+      if (preview) return void (err.textContent = NOTE);
+      b.disabled = true;
+      try { await api('POST', 'api/letters', { gift: hit?.[1].name, ...Object.fromEntries(['weather', 'when', 'loved', 'disliked', 'after', 'avoid', 'name', 'contact'].map(n => [n, v(n)])), agree: $('#l-agree').checked, share: $('#l-share').checked }); drop('#letter'); f.outerHTML = '<p class="lead" role="status">잘 받았어요. 천천히 읽고 연락드릴게요.</p>'; }
+      catch (x) { err.textContent = x.message; b.disabled = false; }
+    });
   }
 
   function person(p) {
@@ -114,7 +143,7 @@
     });
   }
   const mem = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-  function keepForm(s) { const f = $(s), d = mem.get(s) || {}; for (const e of f.querySelectorAll('input,textarea')) e.value = d[e.id] || ''; f.addEventListener('input', e => { d[e.target.id] = e.target.value; mem.set(s, d); }); }
+  function keepForm(s) { const f = $(s), d = mem.get(s) || {}; for (const e of f.querySelectorAll('input:not([type=checkbox]),textarea')) e.value = d[e.id] || ''; f.addEventListener('input', e => { if (e.target.type !== 'checkbox') d[e.target.id] = e.target.value; mem.set(s, d); }); }
   const drop = s => { try { localStorage.removeItem(s); } catch {} };
 
   /* 작성지: 지인이 받은 주소로 들어와 직접 씁니다. 쓰는 대로 저장됩니다 */
@@ -187,8 +216,8 @@
   function route() {
     leaving?.(); leaving = null; window.onbeforeunload = null;
     const id = decodeURIComponent(location.hash.slice(1)), p = site.people.find(x => x.slug === id); let at;
-    if (id.startsWith('order-')) order(id.slice(6)); else if (id === 'write' || id.startsWith('write-')) write(id.slice(6)); else if (id === 'join') join(); else if (/^gifts?(-|$)/.test(id)) at = gifts(id.replace(/^gifts?-?/, '')); else if (p) person(p); else home();
-    document.title = p ? `${p.topic} ${p.name} | SUNFLECK` : /^gifts?(-|$)/.test(id) ? '귤의 선물들 | SUNFLECK' : 'SUNFLECK';
+    if (id.startsWith('order-')) order(id.slice(6)); else if (id === 'write' || id.startsWith('write-')) write(id.slice(6)); else if (id === 'join') join(); else if (/^letter(-|$)/.test(id)) letter(id.slice(7)); else if (/^gifts?(-|$)/.test(id)) at = gifts(id.replace(/^gifts?-?/, '')); else if (p) person(p); else home();
+    document.title = p ? `${p.topic} ${p.name} | SUNFLECK` : /^gifts?(-|$)/.test(id) ? '귤의 선물들 | SUNFLECK' : /^letter(-|$)/.test(id) ? '취향 편지 신청 | SUNFLECK' : 'SUNFLECK';
     scrollTo(0, id === 'people' ? $('#s-people').offsetTop : at ? at.offsetTop : 0);
   }
   addEventListener('hashchange', route);
@@ -196,7 +225,7 @@
     const a = e.target.closest('a[href^="#"]');
     if (a && 'jump' in a.dataset) { e.preventDefault(); $('#pack').scrollIntoView(); } else if (a && a.hash === location.hash) { e.preventDefault(); route(); }
     const g = e.target.closest('[data-gift]'), give = e.target.closest('[data-give]');
-    if (g) { const box = g.closest('.box'); box.querySelectorAll('[data-gift]').forEach(b => b.setAttribute('aria-pressed', b === g)); $('.gift', box).innerHTML = gift(found(g.dataset.gift)[1]); }
+    if (g) { const box = g.closest('.box'); box.querySelectorAll('[data-gift]').forEach(b => b.setAttribute('aria-pressed', b === g)); $('.gift', box).innerHTML = gift(found(g.dataset.gift)[1]); $('[data-letter]', box).hash = 'letter-' + g.dataset.gift; }
     if (give) { const [b, i] = found(give.dataset.give); copy(`${b.title}, 당신에게 건네는 선물\n\n${i.name} (${i.meta})\n\n${i.why}\n\n이렇게 풀어 보세요. ${i.how}${i.note ? '\n\n' + i.note : ''}${preview ? '' : `\n\n${location.origin}${location.pathname}#gift-${i.id}`}`); }
     if (e.target.closest('[data-again]')) route(); if (e.target.closest('[data-copy-link]')) copy(location.href);
   });
