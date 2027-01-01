@@ -59,8 +59,9 @@ function publicView(row) {
   return { slug: row.slug, ...who, pack: { ...rest, count: items.length, tastes: [...new Set(items.map(i => i.taste).filter(Boolean))], preview: items.filter(i => i.open).map(({ open, ...i }) => i), ...(rest.route && { stops: items.map(({ day, name, note, taste, icon }) => ({ day, name, note, taste, icon })) }) } };
 }
 const setting = k => db.prepare('SELECT v FROM settings WHERE k=?').get(k)?.v || '';
-const SETTINGS = ['bank', 'business', 'contact', 'letterPrice'];
-/* 취향 편지 한 통 가격. 관리 화면에서 바꿀 수 있습니다 */
+const SETTINGS = ['bank', 'business', 'contact', 'letterPrice', 'topics'];
+/* 고민 편지의 주제와 가격은 관리 화면에서 적습니다. 주제는 한 줄에 하나씩 '주제 | 답할 수 있는 이유' */
+const topics = () => setting('topics').split('\n').map(l => l.split('|')).map(([name, ...r]) => ({ name: text(name, 40), about: text(r.join('|'), 200) })).filter(t => t.name).slice(0, 8);
 const letterPrice = () => { const n = Math.floor(Number(setting('letterPrice').replace(/[,원\s]/g, ''))); return n >= 1000 && n <= 1e6 ? n : 9900; };
 const byToken = t => db.prepare('SELECT * FROM people WHERE token=?').get(String(t));
 
@@ -81,7 +82,7 @@ function admin(req) {
 const routes = {
   'GET /api/home': () => ({
     people: db.prepare('SELECT * FROM people WHERE shown=1 AND live IS NOT NULL ORDER BY sort,id').all().map(publicView),
-    open: !!(setting('bank') && setting('business') && setting('contact')), business: setting('business'), contact: setting('contact'), letterPrice: letterPrice(),
+    open: !!(setting('bank') && setting('business') && setting('contact')), business: setting('business'), contact: setting('contact'), letterPrice: letterPrice(), topics: topics(),
   }),
   'POST /api/orders': (req, b) => {
     limit(req, 'order', 10);
@@ -113,10 +114,11 @@ const routes = {
   'POST /api/letters': (req, b) => {
     limit(req, 'letter', 5);
     const name = text(b.name, 40), contact = text(b.contact, 100);
-    const a = { gift: text(b.gift, 80), weather: text(b.weather, 800), when: text(b.when, 800), loved: text(b.loved, 800), disliked: text(b.disliked, 800), after: text(b.after, 800), avoid: text(b.avoid, 400), share: b.share === true };
+    const a = { topic: text(b.topic, 40), now: text(b.now, 1500), ask: text(b.ask, 500), tried: text(b.tried, 1000), share: b.share === true };
+    if (!topics().some(t => t.name === a.topic)) throw fail(400, '고민의 주제를 골라 주세요');
+    if (!a.now || !a.ask) throw fail(400, '지금 상황과 가장 궁금한 것을 적어 주세요');
     if (!name || !contact) throw fail(400, '부를 이름과 연락받을 곳을 적어 주세요');
-    if (!a.weather || !a.when || !a.loved) throw fail(400, '앞의 세 질문에 답해 주세요');
-    if (b.agree !== true) throw fail(400, '답변을 읽어도 되는지 동의해 주세요');
+    if (b.agree !== true) throw fail(400, '질문을 읽어도 되는지 동의해 주세요');
     db.prepare('INSERT INTO letters(name,contact,answers,amount,created) VALUES(?,?,?,?,?)').run(name, contact, JSON.stringify(a), letterPrice(), now()); return { ok: true };
   },
   'GET /api/write/:t': (req, b, t) => { const p = byToken(t); if (!p) throw fail(404, '작성지를 찾을 수 없습니다'); return { draft: JSON.parse(p.draft), saved: p.saved, live: !!p.live }; },
@@ -165,7 +167,7 @@ const routes = {
     else db.prepare(`UPDATE letters SET status=?${s === 'cancelled' ? '' : `, ${s}=?`} WHERE id=?`).run(...(s === 'cancelled' ? [s, l.id] : [s, now(), l.id]));
     return { ok: true };
   },
-  'PUT /api/admin/settings': (req, b) => { admin(req); for (const k of SETTINGS) db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, text(b[k], 600)); return { ok: true }; },
+  'PUT /api/admin/settings': (req, b) => { admin(req); for (const k of SETTINGS) db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, text(b[k], k === 'topics' ? 2000 : 600)); return { ok: true }; },
 };
 const table = Object.entries(routes).map(([k, fn]) => { const [m, p] = k.split(' '); return [m, new RegExp('^' + p.replace(/:\w+/g, '([\\w-]+)') + '$'), fn]; });
 

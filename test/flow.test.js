@@ -52,8 +52,11 @@ test('위험한 링크와 바깥 파일은 막힌다', async () => {
   assert.equal((await call('POST', '/api/applies', { topic: '차', name: '가', contact: '나' })).s, 200);
 });
 test('편지 신청부터 답변 지우기까지', async () => {
-  const l = { name: '<b>시험</b>', contact: 'a@b.c', weather: '흐림', when: '주말', loved: '빵집', agree: true };
-  assert.equal((await call('POST', '/api/letters', { ...l, agree: false })).s, 400); assert.equal((await call('POST', '/api/letters', { ...l, loved: ' ' })).s, 400);
+  const l = { name: '<b>시험</b>', contact: 'a@b.c', topic: '이직', now: '상황', ask: '질문', agree: true };
+  assert.equal((await call('POST', '/api/letters', l)).s, 400);
+  await call('PUT', '/api/admin/settings', { topics: '이직 | 해 봤어요\n\n유학' }, auth); assert.deepEqual((await call('GET', '/api/home')).b.topics, [{ name: '이직', about: '해 봤어요' }, { name: '유학', about: '' }]);
+  assert.equal((await call('POST', '/api/letters', { ...l, topic: '주식' })).s, 400);
+  assert.equal((await call('POST', '/api/letters', { ...l, agree: false })).s, 400); assert.equal((await call('POST', '/api/letters', { ...l, ask: ' ' })).s, 400);
   assert.equal((await call('POST', '/api/letters', { ...l, status: 'paid', amount: 1 })).s, 200);
   const get = async () => (await call('GET', '/api/admin', null, auth)).b.letters[0], x = await get(); assert.equal(x.status, 'new'); assert.equal(x.amount, 9900); assert.equal(x.answers.share, false);
   const go = (s, h = auth) => call('POST', `/api/admin/letters/${x.id}/${s}`, {}, h).then(r => r.s);

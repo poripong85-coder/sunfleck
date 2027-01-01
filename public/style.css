@@ -70,7 +70,8 @@ textarea { min-height: 116px; resize: vertical; } input::placeholder, textarea::
 .gift { padding: clamp(28px, 5vw, 52px) clamp(20px, 6vw, 64px); border: 1.5px solid var(--ink); border-radius: 26px; background: var(--card); display: grid; gap: 14px; } .gift h3 { font-size: 32px; } .gift h3 + p { margin-top: -10px; } .gift .tip { padding: 14px 20px; border: 1.5px dashed #b99f82; border-radius: 16px; } .gift .tip strong { font: 400 22px/1.4 var(--hand); } .gift .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
 .cover .price { font-size: 28px; }
 #ask-letter .buy { margin-top: 0; } #ask-letter .pic { width: 230px; margin: 0; }
-.picked { padding: 14px 20px; border: 1.5px dashed #b99f82; border-radius: 16px; }
+.promise { display: grid; gap: 14px; padding: 28px clamp(20px, 5vw, 36px); border: 1.5px dashed #b99f82; border-radius: 20px; text-align: center; }
+.topics { display: flex; flex-wrap: wrap; gap: 10px; } .topics legend { margin-bottom: 10px; } .topics label { position: relative; } .topics input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; } .topics span { display: block; padding: 10px 20px; border: 1.5px solid #cdb79d; border-radius: 14px; background: var(--card); } .topics input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--card); } .topics input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
 .end-note { text-align: center; } .end-note p + p { margin-top: 20px; }
 
 @media (max-width: 760px) {
