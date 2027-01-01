@@ -48,7 +48,7 @@
     ${i.note ? `<p class="soft">${esc(i.note)}</p>` : ''}${i.from ? `<p class="soft">함께 권한 곳: ${esc(i.from)}</p>` : ''}
     <p class="acts">${safe(i.link) ? `<a class="go" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.label)}</a>` : ''}<button class="link" type="button" data-give="${i.id}">이 선물 건네기</button></p>`;
   const found = id => { for (const b of GIFTS.boxes) { const i = b.items.find(x => x.id === id); if (i) return [b, i]; } };
-  const price = () => site.letterPrice || 29000;
+  const price = () => site.letterPrice || 9900;
   function gifts(id) {
     const hit = found(id);
     app.innerHTML = cover('귤의 선물들.', Art.person('tangerine', 'think'), '<p>좋은 걸 많이 알려 드리는 대신, 마음마다 다섯 가지만 담았어요. 상자를 고르고 그중 하나만 가져가세요. 나머지는 다음에 열어도 돼요.</p>') +

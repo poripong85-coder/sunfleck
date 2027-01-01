@@ -61,7 +61,7 @@ function publicView(row) {
 const setting = k => db.prepare('SELECT v FROM settings WHERE k=?').get(k)?.v || '';
 const SETTINGS = ['bank', 'business', 'contact', 'letterPrice'];
 /* 취향 편지 한 통 가격. 관리 화면에서 바꿀 수 있습니다 */
-const letterPrice = () => { const n = Math.floor(Number(setting('letterPrice').replace(/[,원\s]/g, ''))); return n >= 1000 && n <= 1e6 ? n : 29000; };
+const letterPrice = () => { const n = Math.floor(Number(setting('letterPrice').replace(/[,원\s]/g, ''))); return n >= 1000 && n <= 1e6 ? n : 9900; };
 const byToken = t => db.prepare('SELECT * FROM people WHERE token=?').get(String(t));
 
 /* 관리자 로그인은 서버가 꺼지면 풀립니다 */

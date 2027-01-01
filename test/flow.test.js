@@ -55,9 +55,9 @@ test('편지 신청부터 답변 지우기까지', async () => {
   const l = { name: '<b>시험</b>', contact: 'a@b.c', weather: '흐림', when: '주말', loved: '빵집', agree: true };
   assert.equal((await call('POST', '/api/letters', { ...l, agree: false })).s, 400); assert.equal((await call('POST', '/api/letters', { ...l, loved: ' ' })).s, 400);
   assert.equal((await call('POST', '/api/letters', { ...l, status: 'paid', amount: 1 })).s, 200);
-  const get = async () => (await call('GET', '/api/admin', null, auth)).b.letters[0], x = await get(); assert.equal(x.status, 'new'); assert.equal(x.amount, 29000); assert.equal(x.answers.share, false);
+  const get = async () => (await call('GET', '/api/admin', null, auth)).b.letters[0], x = await get(); assert.equal(x.status, 'new'); assert.equal(x.amount, 9900); assert.equal(x.answers.share, false);
   const go = (s, h = auth) => call('POST', `/api/admin/letters/${x.id}/${s}`, {}, h).then(r => r.s);
   assert.equal(await go('paid', {}), 401); assert.equal(await go('sent'), 409); assert.equal(await go('clear'), 409); assert.equal(await go('paid'), 200); assert.equal(await go('sent'), 200); assert.equal(await go('clear'), 200);
-  const y = await get(); assert.equal(y.answers, null); assert.equal(y.contact, ''); assert.equal(y.amount, 29000); assert.ok(y.paid && y.sent);
+  const y = await get(); assert.equal(y.answers, null); assert.equal(y.contact, ''); assert.equal(y.amount, 9900); assert.ok(y.paid && y.sent);
   await call('PUT', '/api/admin/settings', { bank: '은행 1', business: '상호', contact: 'x', letterPrice: '35,000원' }, auth); const h = await call('GET', '/api/home'); assert.equal(h.b.letterPrice, 35000); assert.equal(h.b.letters, undefined);
 });
