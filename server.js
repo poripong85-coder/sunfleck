@@ -44,12 +44,13 @@ function cleanDraft(d = {}) {
 /* 판매를 시작하기 전에 빠진 것을 알려 줍니다 */
 function missing(d) {
   const m = [], i = d.pack.items;
-  if (!d.name) m.push('이름'); if (!d.topic) m.push('주제'); if (!d.line) m.push('한 줄 소개');
+  if (!d.name) m.push('이름'); if (!d.line) m.push('한 줄 소개');
   if (!d.story && d.facts.length < 2) m.push('취향을 믿게 하는 이야기(또는 이유 두 줄)');
+  if (!d.consent) m.push('본인의 공개 동의');
+  if (!d.pack.title && !i.length) return m;   // 목록을 비워 두면 파는 것 없이 소개만 공개합니다
   if (!d.pack.title) m.push('패키지 제목'); if (d.pack.price < 1000) m.push('가격(1,000원 이상)');
   if (i.length < 3) m.push('항목 세 개 이상'); if (i.some(x => !x.name || !x.why)) m.push('모든 항목의 이름과 이유');
   if (!i.some(x => x.open)) m.push('미리 보여 줄 항목 하나'); if (i.length && i.every(x => x.open)) m.push('유료로 남길 항목');
-  if (!d.consent) m.push('본인의 공개 동의');
   return m;
 }
 /* 손님에게 나가는 모습. 유료 항목은 개수만, 코스 공개(route)를 고르면 순서와 이름까지만 나갑니다.
@@ -59,10 +60,16 @@ function publicView(row) {
   return { slug: row.slug, ...who, pack: { ...rest, count: items.length, tastes: [...new Set(items.map(i => i.taste).filter(Boolean))], preview: items.filter(i => i.open).map(({ open, ...i }) => i), ...(rest.route && { stops: items.map(({ day, name, note, taste, icon }) => ({ day, name, note, taste, icon })) }) } };
 }
 const setting = k => db.prepare('SELECT v FROM settings WHERE k=?').get(k)?.v || '';
-const SETTINGS = ['bank', 'business', 'contact', 'letterPrice', 'topics'];
+const SETTINGS = ['bank', 'business', 'contact', 'letterPrice', 'topics', 'letterFree', 'join'];
 /* 고민 편지의 주제와 가격은 관리 화면에서 적습니다. 주제는 한 줄에 하나씩 '주제 | 답할 수 있는 이유' */
 const topics = () => setting('topics').split('\n').map(l => l.split('|')).map(([name, ...r]) => ({ name: text(name, 40), about: text(r.join('|'), 200) })).filter(t => t.name).slice(0, 8);
 const letterPrice = () => { const n = Math.floor(Number(setting('letterPrice').replace(/[,원\s]/g, ''))); return n >= 1000 && n <= 1e6 ? n : 9900; };
+/* 처음 몇 통은 무료로 받습니다. 다 차면 신청을 닫고, 무료 통수를 0으로 바꾸면 유료로 다시 엽니다 */
+const letterOffer = () => {
+  const total = setting('letterFree') === '' ? 10 : Math.min(999, Math.floor(Number(setting('letterFree'))) || 0);
+  const left = total > 0 ? Math.max(0, total - db.prepare("SELECT COUNT(*) n FROM letters WHERE amount=0 AND status<>'cancelled'").get().n) : 0;
+  return { free: total > 0, total, left, price: total > 0 ? 0 : letterPrice() };
+};
 const byToken = t => db.prepare('SELECT * FROM people WHERE token=?').get(String(t));
 
 /* 관리자 로그인은 서버가 꺼지면 풀립니다 */
@@ -82,13 +89,13 @@ function admin(req) {
 const routes = {
   'GET /api/home': () => ({
     people: db.prepare('SELECT * FROM people WHERE shown=1 AND live IS NOT NULL ORDER BY sort,id').all().map(publicView),
-    open: !!(setting('bank') && setting('business') && setting('contact')), business: setting('business'), contact: setting('contact'), letterPrice: letterPrice(), topics: topics(),
+    open: !!(setting('bank') && setting('business') && setting('contact')), business: setting('business'), contact: setting('contact'), letter: letterOffer(), topics: topics(), join: setting('join') === 'on',
   }),
   'POST /api/orders': (req, b) => {
     limit(req, 'order', 10);
     if (!setting('bank') || !setting('business') || !setting('contact')) throw fail(409, '아직 판매를 시작하지 않았습니다');
     const p = db.prepare('SELECT * FROM people WHERE slug=? AND shown=1 AND live IS NOT NULL').get(text(b.slug, 60));
-    if (!p) throw fail(404, '판매 중인 패키지가 아닙니다');
+    if (!p || !JSON.parse(p.live).pack.items.length) throw fail(404, '판매 중인 패키지가 아닙니다');
     const name = text(b.name, 30), contact = text(b.contact, 80), d = JSON.parse(p.live);
     if (!name || !contact) throw fail(400, '입금자 이름과 연락처를 적어 주세요');
     if (b.agree !== true) throw fail(400, '환불 안내에 동의해 주세요');
@@ -105,12 +112,12 @@ const routes = {
     return out;
   },
   'POST /api/applies': (req, b) => {
-    limit(req, 'apply', 5);
+    limit(req, 'apply', 5); if (setting('join') !== 'on') throw fail(409, '지금은 응모를 받지 않습니다');
     const d = { topic: text(b.topic, 30), name: text(b.name, 40), contact: text(b.contact, 100), link: text(b.link, 300), about: text(b.about, 1500) };
     if (!d.topic || !d.name || !d.contact) throw fail(400, '주제, 이름, 연락처를 적어 주세요');
     db.prepare('INSERT INTO applies(data,created) VALUES(?,?)').run(JSON.stringify(d), now()); return { ok: true };
   },
-  /* 편지 신청: 돈은 받지 않고 답변만 받습니다. 읽고 나서 직접 연락해 입금을 안내합니다 */
+  /* 편지 신청: 돈은 받지 않고 답변만 받습니다. 읽고 나서 직접 연락해 답장할지 알리고, 유료일 때는 입금도 안내합니다 */
   'POST /api/letters': (req, b) => {
     limit(req, 'letter', 5);
     const name = text(b.name, 40), contact = text(b.contact, 100);
@@ -119,7 +126,9 @@ const routes = {
     if (!a.now || !a.ask) throw fail(400, '지금 상황과 가장 궁금한 것을 적어 주세요');
     if (!name || !contact) throw fail(400, '부를 이름과 연락받을 곳을 적어 주세요');
     if (b.agree !== true) throw fail(400, '질문을 읽어도 되는지 동의해 주세요');
-    db.prepare('INSERT INTO letters(name,contact,answers,amount,created) VALUES(?,?,?,?,?)').run(name, contact, JSON.stringify(a), letterPrice(), now()); return { ok: true };
+    const o = letterOffer(); if (o.free && !o.left) throw fail(409, '무료 편지가 모두 찼어요. 지금은 신청을 받지 않아요');
+    if (b.amount !== o.price) throw fail(409, '가격이 바뀌었어요. 새로고침한 뒤 다시 보내 주세요');
+    db.prepare('INSERT INTO letters(name,contact,answers,amount,created) VALUES(?,?,?,?,?)').run(name, contact, JSON.stringify(a), o.price, now()); return { ok: true };
   },
   'GET /api/write/:t': (req, b, t) => { const p = byToken(t); if (!p) throw fail(404, '작성지를 찾을 수 없습니다'); return { draft: JSON.parse(p.draft), saved: p.saved, live: !!p.live }; },
   'PUT /api/write/:t': (req, b, t) => {
@@ -145,7 +154,7 @@ const routes = {
     admin(req); const slug = text(b.slug, 30).toLowerCase(), d = cleanDraft(b);
     if (!/^[a-z][a-z0-9-]+$/.test(slug)) throw fail(400, '주소는 영문 소문자로 적어 주세요');
     if (/^(home|people|gifts?|letter|join|write|order|admin)(-|$)/.test(slug)) throw fail(400, '쓸 수 없는 주소입니다');
-    if (!d.name || !d.topic) throw fail(400, '이름과 주제를 적어 주세요');
+    if (!d.name) throw fail(400, '이름을 적어 주세요');
     if (db.prepare('SELECT 1 FROM people WHERE slug=?').get(slug)) throw fail(409, '이미 있는 주소입니다');
     d.consent = false; const t = token(); db.prepare('INSERT INTO people(slug,token,draft) VALUES(?,?,?)').run(slug, t, JSON.stringify(d)); return { token: t };
   },

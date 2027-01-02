@@ -49,18 +49,30 @@ test('위험한 링크와 바깥 파일은 막힌다', async () => {
   await call('PUT', '/api/write/' + t, { saved: null, draft: { ...draft, pack: { ...draft.pack, items: [{ name: 'x', why: 'y', link: 'javascript:alert(1)' }] } } });
   assert.equal((await call('GET', '/api/write/' + t)).b.draft.pack.items[0].link, '');
   for (const u of ['/..%2fserver.js', '/%2e%2e/server.js', '/data/sunfleck.db']) assert.equal((await call('GET', u)).s, 404);
-  assert.equal((await call('POST', '/api/applies', { topic: '차', name: '가', contact: '나' })).s, 200);
+  const ap = () => call('POST', '/api/applies', { topic: '차', name: '가', contact: '나' }).then(r => r.s);
+  assert.equal(await ap(), 409); await call('PUT', '/api/admin/settings', { join: 'on' }, auth); assert.equal((await call('GET', '/api/home')).b.join, true); assert.equal(await ap(), 200);
 });
 test('편지 신청부터 답변 지우기까지', async () => {
-  const l = { name: '<b>시험</b>', contact: 'a@b.c', topic: '이직', now: '상황', ask: '질문', agree: true };
+  const l = { name: '<b>시험</b>', contact: 'a@b.c', topic: '이직', now: '상황', ask: '질문', agree: true, amount: 9900 };
   assert.equal((await call('POST', '/api/letters', l)).s, 400);
-  await call('PUT', '/api/admin/settings', { topics: '이직 | 해 봤어요\n\n유학' }, auth); assert.deepEqual((await call('GET', '/api/home')).b.topics, [{ name: '이직', about: '해 봤어요' }, { name: '유학', about: '' }]);
+  await call('PUT', '/api/admin/settings', { topics: '이직 | 해 봤어요\n\n유학', letterFree: '0' }, auth); assert.deepEqual((await call('GET', '/api/home')).b.topics, [{ name: '이직', about: '해 봤어요' }, { name: '유학', about: '' }]);
   assert.equal((await call('POST', '/api/letters', { ...l, topic: '주식' })).s, 400);
   assert.equal((await call('POST', '/api/letters', { ...l, agree: false })).s, 400); assert.equal((await call('POST', '/api/letters', { ...l, ask: ' ' })).s, 400);
-  assert.equal((await call('POST', '/api/letters', { ...l, status: 'paid', amount: 1 })).s, 200);
+  assert.equal((await call('POST', '/api/letters', { ...l, amount: 1 })).s, 409); assert.equal((await call('POST', '/api/letters', { ...l, status: 'paid' }, { 'x-forwarded-for': '8.8.8.8' })).s, 200);
   const get = async () => (await call('GET', '/api/admin', null, auth)).b.letters[0], x = await get(); assert.equal(x.status, 'new'); assert.equal(x.amount, 9900); assert.equal(x.answers.share, false);
   const go = (s, h = auth) => call('POST', `/api/admin/letters/${x.id}/${s}`, {}, h).then(r => r.s);
   assert.equal(await go('paid', {}), 401); assert.equal(await go('sent'), 409); assert.equal(await go('clear'), 409); assert.equal(await go('paid'), 200); assert.equal(await go('sent'), 200); assert.equal(await go('clear'), 200);
   const y = await get(); assert.equal(y.answers, null); assert.equal(y.contact, ''); assert.equal(y.amount, 9900); assert.ok(y.paid && y.sent);
-  await call('PUT', '/api/admin/settings', { bank: '은행 1', business: '상호', contact: 'x', letterPrice: '35,000원' }, auth); const h = await call('GET', '/api/home'); assert.equal(h.b.letterPrice, 35000); assert.equal(h.b.letters, undefined);
+  await call('PUT', '/api/admin/settings', { bank: '은행 1', business: '상호', contact: 'x', letterPrice: '35,000원', letterFree: '0' }, auth); const h = await call('GET', '/api/home'); assert.equal(h.b.letter.price, 35000); assert.equal(h.b.letters, undefined);
+});
+test('무료 편지는 정한 수만큼만 받고, 목록이 없으면 소개만 공개한다', async () => {
+  const set = o => call('PUT', '/api/admin/settings', { topics: '이직', ...o }, auth), offer = async () => (await call('GET', '/api/home')).b.letter;
+  await set({}); assert.deepEqual(await offer(), { free: true, total: 10, left: 10, price: 0 });
+  await set({ letterFree: '1' }); const send = () => call('POST', '/api/letters', { topic: '이직', now: 'a', ask: 'b', name: 'c', contact: 'd', agree: true, amount: 0 }, { 'x-forwarded-for': '9.9.9.9' }).then(r => r.s);
+  assert.equal(await send(), 200); assert.equal((await offer()).left, 0); assert.equal(await send(), 409);
+  const l = (await call('GET', '/api/admin', null, auth)).b.letters[0]; assert.equal(l.amount, 0); await call('POST', `/api/admin/letters/${l.id}/cancelled`, {}, auth); assert.equal(await send(), 200);
+  const t = (await call('POST', '/api/admin/people', { slug: 'only', name: '소개만' }, auth)).b.token;
+  const w = await call('PUT', '/api/write/' + t, { saved: null, draft: { ...draft, topic: '', pack: { title: '', price: 0, items: [{ name: '', why: '' }] } } }); assert.deepEqual(w.b.missing, []);
+  const id = (await call('GET', '/api/admin', null, auth)).b.people.find(p => p.slug === 'only').id; assert.equal((await call('POST', `/api/admin/people/${id}/publish`, {}, auth)).s, 200);
+  await set({ bank: 'a', business: 'b', contact: 'c' }); assert.equal((await call('POST', '/api/orders', { slug: 'only', name: 'a', contact: 'b', agree: true, amount: 0 })).s, 404);
 });

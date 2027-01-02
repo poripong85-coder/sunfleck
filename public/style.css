@@ -80,3 +80,4 @@ textarea { min-height: 116px; resize: vertical; } input::placeholder, textarea::
   .days section + section { border-left: 0; margin-top: 44px; } .rows li { grid-template-columns: 1fr; } .rows .acts { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.read > .tastes { text-align: center; } .tastes small { display: block; font-size: 16px; }
